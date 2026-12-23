@@ -1,0 +1,26 @@
+/* Illustrated chapter cards, before the game engine starts. */
+#modal.av-game-intro{width:min(720px,94vw);max-width:96vw;max-height:94dvh;color:#ffebd4;background:radial-gradient(ellipse at 30% 16%,var(--av-halo,#884e42),transparent 72%),linear-gradient(145deg,#4c2933,#271e2d);border:2px solid #d5a77f;box-shadow:0 12px 55px #150b1970,0 0 0 4px #a8655755;overflow:auto;padding:44px 20px 24px}
+#modal.av-game-intro #close{color:#fff3d4;background:#753f44;z-index:5}
+#modal.av-game-intro #content{min-width:0}
+.av-chapter{display:grid;grid-template-columns:1.04fr .96fr;gap:22px;align-items:center;margin:auto;text-align:center;padding:5px 4px 0}
+.av-chapter-art{position:relative;background:linear-gradient(140deg,#ffeac1,#ffdc9c);padding:7px;border-radius:16px;box-shadow:0 6px 20px #1a101b99;transform:rotate(-1.3deg);border:1px solid #9a684f}
+.av-chapter-art>svg{display:block;width:100%;height:auto;border-radius:10px}
+.av-chapter-art::after{content:"";position:absolute;inset:12px;border:1px dashed #fff3d27a;border-radius:7px;pointer-events:none}
+.av-chapter-title{min-width:0;display:grid;justify-items:center;gap:8px}
+.av-chapter-kicker{font:600 11px/1.2 Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#ffdca4;margin:0}
+#modal.av-game-intro h2#heading{font:700 clamp(25px,4.2vw,40px)/1.07 Georgia,serif;color:#fff4db;letter-spacing:-.02em;overflow-wrap:break-word;margin:5px 0}
+.av-chapter-rule{height:1px;width:75%;background:linear-gradient(90deg,transparent,#eeb77b,transparent)}
+.av-chapter-tip{font-size:clamp(16px,2.4vw,19px);line-height:1.25;color:#ffe8d9;margin:6px 0 5px}
+.av-chapter-meter{width:min(220px,95%);height:6px;background:#1f1826;border-radius:12px;overflow:hidden;border:1px solid #f1c89366;margin:8px 0 0}
+.av-chapter-meter i{display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#d47972,#ffe0a2)}
+.av-chapter-status{font-size:13px;min-height:1.4em;color:#e8c2ad;margin:0}
+.av-chapter-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:3px}
+#modal.av-game-intro .av-start,#modal.av-game-intro .av-back{min-height:44px;min-width:100px;border-radius:18px;padding:8px 14px;font-size:16px;margin:0}
+#modal.av-game-intro .av-start{color:#592f35;background:linear-gradient(#ffebbf,#efbc82);border:1px solid #fff0c1;box-shadow:0 3px #a96152}
+#modal.av-game-intro .av-start:disabled{opacity:.55;cursor:default}
+#modal.av-game-intro .av-back{color:#ffe8d0;background:#ffffff14;border:1px solid #e6b07f77}
+.av-star-dust{animation:av-star-dust 1.65s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes av-star-dust{from{opacity:.48;transform:scale(.88)}to{opacity:1;transform:scale(1.05)}}
+@media(max-width:580px) and (orientation:portrait){#modal.av-game-intro{padding:42px 18px 20px}.av-chapter{grid-template-columns:1fr;gap:14px}.av-chapter-art{width:min(270px,100%);justify-self:center}.av-chapter-title{gap:6px}#modal.av-game-intro h2#heading{font-size:clamp(24px,8vw,33px)}}
+@media(max-height:460px) and (orientation:landscape){#modal.av-game-intro{padding:32px 16px 13px}.av-chapter{gap:15px}.av-chapter-art{max-width:265px;justify-self:center}.av-chapter-title{gap:3px}.av-chapter-tip{font-size:15px;margin:3px 0}#modal.av-game-intro h2#heading{font-size:clamp(22px,3.8vw,30px);margin:2px 0}.av-chapter-meter{margin-top:4px}}
+@media(prefers-reduced-motion:reduce){.av-star-dust{animation:none!important}}

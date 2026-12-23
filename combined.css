@@ -1,0 +1,13 @@
+dialog.episode{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#502d25;overflow:hidden}
+.episode #content{width:100%;height:100%;display:flex;flex-direction:column;padding-top:max(48px,env(safe-area-inset-top))}
+.episode #close{top:env(safe-area-inset-top);right:max(4px,env(safe-area-inset-right));color:#fff3dc;background:#874234;border-radius:50%}
+.episode-heading{position:absolute;top:10px;left:12px;color:#ffe9bb;font-size:20px;margin:0}
+#episode-frame{border:0;width:100%;flex:1;min-height:0}
+#all-games{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+#all-games button{width:100%;margin:0;text-align:left;white-space:normal}
+#prank-episodes{display:grid;gap:12px;width:min(90vw,600px)}
+#prank-episodes button{width:100%;min-height:48px;white-space:normal}
+#prank-episodes button:disabled{opacity:.55;cursor:default}
+#all-games-open{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:5;font-size:16px;box-shadow:0 2px #ad6658}
+#text-editor-open{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(60px,calc(env(safe-area-inset-bottom) + 52px));z-index:5;font-size:16px;color:inherit;text-decoration:none;min-height:44px;display:grid;place-items:center;box-shadow:0 2px #ad6658}
+

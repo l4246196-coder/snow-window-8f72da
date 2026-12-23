@@ -1,0 +1,137 @@
+/* Release polish: viewport-safe room and legible controls.
+   Load after the existing game styles. The game boards and pointer geometry
+   remain untouched; only room chrome, menu controls and scrolling change. */
+:root {
+  --room-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  --room-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+/* The illustrated room + header is ~0.77 times its width. Reserve room for
+   the additional lobby dock, border and safe-area edges instead of overflowing. */
+@media (min-aspect-ratio: 1/1) and (min-width: 701px) {
+  #lobby {
+    width: min(96vw, calc(var(--room-width) - 12px),
+      calc((var(--room-height) - 76px) * 1.28), 1450px);
+    min-width: 0;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 700px) {
+  #lobby {
+    max-width: calc(var(--room-width) - 10px);
+  }
+  /* A tall room can still scroll on older/small portrait phones. */
+  body:not(:has(dialog[open])) {
+    place-items: safe center;
+  }
+  #panel .day { min-height: 44px; }
+  #play { min-height: 48px; }
+}
+/* Existing compact landscape layout has room + panel next to one another,
+   giving a ~0.60 width-to-height ratio before the dock. */
+@media (min-aspect-ratio: 16/10) and (max-height: 550px) {
+  #lobby {
+    width: min(96vw, calc(var(--room-width) - 12px),
+      calc((var(--room-height) - 68px) * 1.62));
+    min-width: 0;
+  }
+  header { gap: 1.5cqw; height: max(44px,9cqw); }
+  #panel #play { min-height: 44px; font-size: clamp(13px, 2.9cqw, 21px); }
+  #days { height: 100%; min-height: 0; grid-template-rows: repeat(4,minmax(0,1fr)); }
+  #panel { min-width: 0; gap: 3px; grid-template-rows: minmax(0,1fr) auto; align-content: stretch; }
+  #lab-dock { flex-wrap: wrap; }
+  #lab-dock > span { flex: 1 1 95px; line-height: 1.15; }
+}
+@media (pointer: coarse) {
+  #sound, #collection { min-width: 44px; min-height: 44px; }
+  .hot:focus-visible { outline-offset: -3px; }
+  #dash .dashboard button { min-width: 44px; min-height: 44px; }
+  #field #pause { min-width: 44px; min-height: 44px; }
+  #lab-open { min-height: 44px; }
+}
+/* In portrait and compact landscape the separate calendar takes precedence
+   over the tiny decorative (non-interactive) calendar picture on the wall. */
+#days button, #preview, #notice { overflow-wrap: anywhere; }
+#speech { max-width: min(85%, 58ch); overflow-wrap: break-word; }
+#notice {
+  left: 50%; right: auto; transform: translateX(-50%);
+  bottom: max(10px, env(safe-area-inset-bottom, 0px), 8dvh);
+  width: max-content; max-width: calc(var(--room-width) - 30px);
+}
+.ribbon {
+  white-space: normal; text-align: center;
+  max-width: calc(var(--room-width) - 24px);
+  bottom: max(10px, env(safe-area-inset-bottom, 0px), 7dvh);
+}
+
+/* Dialogs use native scrolling. Reserve enough space for the top-right close
+   button and avoid content fixed to viewport widths inside narrower dialogs. */
+#modal:not(.playing,.chasing,.episode,.night,.titleScreen) {
+  max-width: calc(var(--room-width) - 12px);
+  max-height: min(92dvh, calc(var(--room-height) - 12px));
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-top: max(44px, 1em);
+}
+#modal:not(.playing,.chasing,.episode,.night,.titleScreen) #content {
+  min-width: 0;
+}
+#modal #all-games { grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+#modal #prank-episodes { width: min(100%,600px); }
+#modal.titleScreen #content { min-width:0; }
+#modal.titleScreen { overscroll-behavior: contain; }
+#modal.titleScreen :is(p,h2) { max-width:100%; overflow-wrap:break-word; }
+#modal.episode #episode-frame { min-width:0; }
+#modal.episode .episode-heading {
+  left: max(12px, env(safe-area-inset-left, 0px));
+  top: max(10px, env(safe-area-inset-top, 0px));
+  max-width: calc(var(--room-width) - 64px);
+  line-height: 1.15;
+}
+
+/* Runner pause and guide: allow instructions to wrap/scroll on touch devices;
+   no CSS movement of the interactive canvas. */
+#dash #guide {
+  max-width: calc(var(--room-width) - 24px);
+  text-align: center;
+  white-space: normal;
+  width: max-content;
+}
+#dash #stopped {
+  overflow: auto;
+  overscroll-behavior: contain;
+  place-items: safe center;
+  padding: max(8px,env(safe-area-inset-top,0px))
+    max(8px,env(safe-area-inset-right,0px))
+    max(12px,env(safe-area-inset-bottom,0px))
+    max(8px,env(safe-area-inset-left,0px));
+}
+#dash #stopped .sheet { max-height: 100%; overflow: auto; }
+#dash #stopped .sheet button { min-height: 44px; }
+@media (max-width: 380px) {
+  #dash .dashboard { flex-wrap: wrap; gap: 4px; }
+  #dash .dashboard > * { font-size: 15px; }
+  #dash .timeline { top: calc(var(--top) + 85px); }
+}
+
+/* For narrow portrait night scenes, preserve the fixed clue image and
+   ensure the narrative grid cell can shrink and scroll to all choices. */
+.night #story { min-height: 0; min-width: 0; scrollbar-width: thin; }
+.night #choices > * { min-width:0; overflow-wrap: anywhere; }
+@media (max-aspect-ratio: 6/5) {
+  .night #story { padding-bottom: max(22px,env(safe-area-inset-bottom,0px)); }
+}
+@media (max-width: 350px) {
+  .night #night-time { letter-spacing: 0; }
+  .night #choices { gap: 6px; }
+}
+
+/* Links in test mode and new lobby actions get the same keyboard indication. */
+a:focus-visible { outline: 3px solid #167b7d; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  #lobby button, #modal:not(.playing,.chasing,.night,.episode) button {
+    transition: none;
+    scroll-behavior: auto;
+  }
+}
+/* Optional mobile browser text autosizing should not inflate grid labels. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

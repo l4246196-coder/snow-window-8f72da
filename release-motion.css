@@ -1,0 +1,36 @@
+/* The little Christmas card: only composited opacity/transform motion. */
+#av-boot{position:fixed;inset:0;z-index:2147483640;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;color:#fff4d9;background:radial-gradient(ellipse at 48% 30%,#843e35 0%,#4c262e 55%,#261d29 100%);padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));font-family:Pangolin,Georgia,serif;text-align:center;isolation:isolate;opacity:1;transition:opacity .32s ease;animation:av-failsafe 0s 12s forwards}
+#av-boot[hidden]{display:none!important}
+#av-boot.av-out{opacity:0;pointer-events:none}
+#av-boot::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,#ffe7bd9c 0 1px,transparent 1.8px),radial-gradient(circle,#fff6e3a1 0 1.3px,transparent 2.4px),radial-gradient(circle,#ffc07b38 0 4px,transparent 9px);background-size:61px 89px,137px 117px,211px 171px;background-position:12px 8px,55px 16px,60px 75px;animation:av-drift 12s linear infinite}
+#av-boot .av-card{width:min(860px,100%);position:relative;display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(20px,4vw,36px);align-items:center;padding:clamp(16px,3vw,34px);border:1px solid #e8b97c91;border-radius:26px;background:linear-gradient(130deg,#fff1d812,#ffdbb503 62%,#7d463f30);box-shadow:0 24px 80px #170e1a80,inset 0 0 0 5px #efba7d0d;animation:av-card-in .5s both}
+#av-boot .av-card::after{content:"";position:absolute;inset:7px;border:1px dashed #e6b27844;border-radius:20px;pointer-events:none}
+#av-boot .av-picture{position:relative;min-width:0;margin:0;padding:7px 7px 19px;background:#ffe8bd;box-shadow:0 8px 26px #1c111c8a;border-radius:15px;transform:rotate(-1.6deg);border:1px solid #a36a4c}
+#av-boot .av-picture img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#713c36;border-radius:9px}
+#av-boot .av-picture figcaption{color:#7d4037;font-size:clamp(11px,1.8vw,15px);line-height:1.15;margin:7px 0 -7px}
+#av-boot .av-seal{position:absolute;z-index:1;top:-13px;right:-11px;width:50px;height:50px;filter:drop-shadow(0 3px 4px #39201980);transform:rotate(12deg)}
+#av-boot .av-side{position:relative;min-width:0;display:grid;justify-items:center;gap:10px}
+#av-boot .av-garland{width:min(220px,70%);height:34px;overflow:visible}
+#av-boot .av-bulb{animation:av-shine 1.7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+#av-boot .av-bulb:nth-of-type(even){animation-delay:.65s}
+#av-boot .av-kicker{font:500 12px/1.1 Georgia,serif;text-transform:uppercase;letter-spacing:.24em;color:#ffdc9c;margin:0}
+#av-boot .av-title{font:700 clamp(28px,4.2vw,49px)/.99 Georgia,serif;letter-spacing:-.035em;color:#fff4d8;margin:2px 0 0;text-shadow:0 3px 14px #2b172d70}
+#av-boot .av-title span{display:block;font:italic normal 1.05em/1.05 Georgia,serif;color:#ffc795}
+#av-boot .av-sub{font-size:clamp(17px,2.1vw,22px);line-height:1.2;color:#fff0d9;margin:6px 0 8px}
+#av-boot .av-progress{width:min(235px,92%);height:5px;border-radius:12px;background:#2c1f2c;overflow:hidden;border:1px solid #d5ab7750;box-shadow:0 0 12px #efb27b20}
+#av-boot .av-progress>i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#d76f65,#ffda8d,#fff3cf);transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.16,1,.3,1)}
+#av-boot .av-progress[data-step="1"]>i{transform:scaleX(.34)}#av-boot .av-progress[data-step="2"]>i{transform:scaleX(.67)}#av-boot .av-progress[data-step="3"]>i{transform:scaleX(1)}
+#av-boot .av-status{min-height:1.4em;font-size:14px;color:#edc4af;letter-spacing:.025em;margin:0}
+#av-boot .av-signature{font:italic 15px/1.2 Georgia,serif;color:#e9b59f;margin:6px 0 0}
+#av-boot .av-stars{position:absolute;pointer-events:none;inset:0;overflow:hidden;border-radius:26px;color:#ffe7a7}
+#av-boot .av-stars b{position:absolute;font-size:20px;font-weight:400;animation:av-shine 1.8s infinite alternate}
+#av-boot .av-stars b:nth-child(1){left:4%;top:8%;animation-delay:.5s}#av-boot .av-stars b:nth-child(2){right:4%;top:9%;font-size:13px;animation-delay:1s}#av-boot .av-stars b:nth-child(3){right:4%;bottom:7%;font-size:17px}
+@keyframes av-failsafe{to{visibility:hidden;pointer-events:none}}
+@keyframes av-card-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes av-shine{from{opacity:.55}to{opacity:1;filter:drop-shadow(0 0 5px #ffd78b)}}
+@keyframes av-drift{to{background-position:22px 97px,68px 133px,60px 75px}}
+@media(max-width:640px) and (orientation:portrait){#av-boot .av-card{width:min(410px,100%);grid-template-columns:1fr;gap:21px;padding:24px 22px 19px}#av-boot .av-picture{width:min(100%,295px);justify-self:center}#av-boot .av-side{gap:7px}#av-boot .av-title{font-size:clamp(31px,9vw,42px)}#av-boot .av-garland{height:27px}#av-boot .av-sub{margin:4px 0 8px}}
+@media(max-height:460px) and (orientation:landscape){#av-boot{padding:10px}#av-boot .av-card{width:min(680px,100%);padding:16px;gap:20px}#av-boot .av-side{gap:4px}#av-boot .av-garland{height:25px}#av-boot .av-title{font-size:clamp(25px,4.3vw,37px)}#av-boot .av-sub{margin:4px 0 6px;font-size:16px}#av-boot .av-picture{max-width:290px;justify-self:center}#av-boot .av-signature{margin:0}}
+@media(prefers-reduced-motion:reduce){#av-boot,#av-boot .av-card,#av-boot::before,#av-boot .av-bulb,#av-boot .av-stars b{animation:none!important;transition:none!important}#av-boot .av-progress>i{transition:none!important}}
+
+#modal[open]::backdrop{animation:av-backdrop-in .22s ease-out both}@keyframes av-backdrop-in{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){#modal[open]::backdrop{animation:none!important}#av-boot{animation:av-failsafe 0s 12s forwards!important;transition:none!important}}

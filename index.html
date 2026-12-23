@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#752f2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Адвент">
+<title>Малышковский адвент</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="night.css">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="field.css"><link rel="stylesheet" href="chase.css"><link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="combined.css"><link rel="stylesheet" href="boss-field.css"><link rel="stylesheet" href="defense-boss-dialog.css"><link rel="stylesheet" href="defense-boss-finale.css"><link rel="stylesheet" href="wardrobe-release.css"><link rel="stylesheet" href="release-mobile.css"><link rel="stylesheet" href="release-entry.css"><link rel="stylesheet" href="release-arcade.css"><link rel="stylesheet" href="release-arcade-mail.css"><link rel="stylesheet" href="release-arcade-gift.css"><link rel="stylesheet" href="release-arcade-pong.css"><link rel="stylesheet" href="release-tree.css"><link rel="stylesheet" href="release-arcade-dance.css"><link rel="stylesheet" href="release-motion.css"><link rel="stylesheet" href="release-game-intro.css"><link rel="preload" as="image" href="assets/room26.png"><link rel=stylesheet href=fortune.css></head>
+<body>
+<section id="av-boot" aria-label="Загрузка адвента">
+ <div class="av-card">
+  <div class="av-stars" aria-hidden="true"><b>✧</b><b>✦</b><b>✧</b></div>
+  <figure class="av-picture">
+   <img src="assets/room26.png" alt="Маша, Дима и Китти в нашей праздничной комнате" fetchpriority="high" decoding="async">
+   <svg class="av-seal" viewBox="0 0 70 70" aria-hidden="true"><path fill="#edb471" stroke="#fff0c4" stroke-width="2" d="M35 2l9 8 12-1 4 11 8 9-5 11 2 12-12 5-9 10-10-5-11 5-8-10-12-5 2-12L2 29l8-9 4-11 12 1z"/><path fill="#a84947" stroke="#f8d7a1" stroke-width="1.5" d="M35 50C-1 27 24 11 35 28 46 11 71 27 35 50Z"/><path d="M20 24q-6 7 0 12" stroke="#f8ddb7" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+   <figcaption>Наш дом. Наши маленькие чудеса.</figcaption>
+  </figure>
+  <div class="av-side">
+   <svg class="av-garland" viewBox="0 0 220 36" aria-hidden="true"><path d="M1 4Q110 36 219 4" fill="none" stroke="#a57f4f" stroke-width="2"/><g stroke="#ffdfa1" stroke-width=".8"><circle class="av-bulb" cx="16" cy="12" r="4" fill="#efb25d"/><circle class="av-bulb" cx="48" cy="20" r="4" fill="#e99180"/><circle class="av-bulb" cx="80" cy="24" r="4" fill="#e9c06d"/><circle class="av-bulb" cx="110" cy="27" r="4.5" fill="#b5d299"/><circle class="av-bulb" cx="140" cy="24" r="4" fill="#e9c06d"/><circle class="av-bulb" cx="172" cy="20" r="4" fill="#e99180"/><circle class="av-bulb" cx="204" cy="12" r="4" fill="#efb25d"/></g></svg>
+   <p class="av-kicker">Восемь зимних дней · для тебя</p>
+   <h1 class="av-title">Малышковский<span>адвент</span></h1>
+   <p class="av-sub">Самое тёплое время года — вместе.</p>
+   <div class="av-progress" data-step="0" role="progressbar" aria-label="Подготовка игры" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><i></i></div>
+   <p class="av-status" role="status" aria-live="polite">Открываем нашу сказку…</p>
+   <p class="av-signature">С любовью, Дима ♥</p>
+  </div>
+ </div>
+</section>
+<noscript><style>#av-boot{display:none!important}</style></noscript>
+<script src="release-motion.js"></script><script src="release-game-intro.js"></script>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="key" viewBox="0 0 64 64">
+ <g transform="rotate(42 32 32)" fill="#ffca51" stroke="#74361d" stroke-linejoin="round" stroke-width="2.3">
+ <path d="M28 30v28q4 3 8 0v-3h7v-6h-4v-3h4v-5h-7V30Z"/>
+ <path d="M32 36C-3 13 24 -4 32 10 40 -4 67 13 32 36Z"/>
+ <path d="M32 26C17 16 28 9 32 17 36 9 47 16 32 26Z" fill="#e55443"/>
+ <rect x="25" y="33" width="14" height="5" rx="2.5"/><path d="M21 10q-3 1-3 5m13 26v14" stroke="#fff4b0" stroke-linecap="round"/>
+ </g></symbol>
+<symbol id="gift" viewBox="0 0 64 64"><g stroke="#763520" stroke-width="2.6" stroke-linejoin="round">
+ <path fill="#ffc676" d="M9 29h46v29H9z"/><path fill="#ffda94" d="M5 18h54v13H5z"/>
+ <path fill="#f46248" d="M27 18h10v40H27zM32 18C-8 20 18 -15 32 18 46 -15 72 20 32 18Z"/>
+ <path fill="none" stroke="#ffda94" d="M19 9l7 5m19-5-7 5"/></g></symbol>
+<symbol id="lock" viewBox="0 0 32 32"><g stroke="currentColor" stroke-width="2.5"><rect x="6" y="13" width="20" height="16" rx="4" fill="#ffd797"/><path d="M10 13V9a6 6 0 0 1 12 0v4M16 19v4" fill="none" stroke-linecap="round"/></g></symbol>
+<symbol id="mail" viewBox="0 0 64 64"><g stroke="#773521" stroke-width="3" stroke-linejoin="round">
+ <rect x="4" y="13" width="56" height="40" rx="6" fill="#fff1ce"/><path fill="#ffdb9d" d="M5 16l27 21 27-21"/><path fill="#ef614c" d="M32 47C7 29 28 23 32 32 36 23 57 29 32 47Z"/></g></symbol>
+<symbol id="paw" viewBox="0 0 50 50" fill="currentColor"><ellipse cx="9" cy="21" rx="5" ry="7" transform="rotate(-20 9 21)"/><ellipse cx="19" cy="12" rx="5" ry="7"/><ellipse cx="32" cy="12" rx="5" ry="7"/><ellipse cx="41" cy="21" rx="5" ry="7" transform="rotate(20 41 21)"/><path d="M12 32Q25 12 38 32Q48 48 25 42Q2 48 12 32"/></symbol>
+</defs></svg>
+<main id="lobby">
+ <header><h1>Малышковский <span>адвент</span></h1>
+ <div id="date"></div>
+ <button id="collection" aria-label="Открытые окошки"><svg><use href="#gift"/></svg><span></span></button>
+ <button id="sound" aria-label="Звук"></button></header>
+ <section id="room" aria-label="Маша, Дима и Китти у ёлки">
+  <div id="snow"></div><div id="glow"></div>
+  <div id="wall"></div>
+  <button class="hot" id="duet-portrait" aria-label="Портрет Маши и Димы" aria-pressed="false"></button>
+  <div id="duet-notes" aria-hidden="true" hidden>
+   <span>♪</span><span>♫</span><span>♥</span><span>♪</span><span>♫</span><span>♥</span>
+  </div>
+  <button class="hot" id="masha" aria-label="Маша"></button>
+  <button class="hot" id="dima" aria-label="Дима"></button>
+  <button class="hot" id="kitty" aria-label="Погладить Китти"><svg><use href="#paw"/></svg></button>
+  <div id="speech" hidden></div>
+ </section>
+ <section id="panel">
+  <div id="caption"><span>Декабрь</span><span id="status"></span></div>
+  <div id="days"></div>
+  <button id="play" class="primary"></button>
+ </section>
+</main>
+<div id="preview" hidden>Проверка</div>
+<dialog id="modal" aria-labelledby="heading"><button id="close" aria-label="В комнату">×</button><div id="content"></div></dialog>
+<div id="notice" role="status" hidden></div>
+<script src="letters.js"></script><script src="engine.js"></script><script src="defense-enemies.js"></script><script src="dima.js"></script><script src="characters.js"></script><script src="defense-boss-engine.js"></script><script src="defense-boss-art.js"></script><script src="defense-boss-finale.js"></script><script src="defense-boss-dialog.js"></script><script src="games.js"></script><script src="three.min.js"></script><script src="town.js"></script><script src="chase.js"></script><script src="app.js"></script><script src="moments.js"></script><script src="music.js"></script>
+<script src="lab-kitchen.js"></script><script src="lab-kitty.js"></script><script src="lab-lights.js"></script><script src="release-levels.js"></script><script src="lab.js"></script>
+<script src="wardrobe.js"></script><script src="night-score.js"></script><script src="night-stage.js"></script><script src="night.js"></script><script src="combined.js"></script>
+<script src="release-entry.js"></script><script src="release-arcade-hunt.js"></script><script src="release-arcade-snow.js"></script><script src="release-arcade-gift.js"></script><script src="release-arcade-mail.js"></script><script src="release-tree.js"></script><script src="release-arcade-stars.js"></script><script src="release-arcade-pong.js"></script><script src="release-arcade-stack.js"></script><script src="release-arcade-dance.js"></script><script src="release-arcade.js"></script><script>if(preview&&new URLSearchParams(location.search).get('day')==='boss')startLevel(2,{quickBoss:true})</script><script src=fortune.js></script></body></html>
+
+
+

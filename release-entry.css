@@ -1,0 +1,42 @@
+#cozy-dock{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1;background:linear-gradient(90deg,#ffdfb4,#fff2ce);border-top:2px solid #884335;padding:4px clamp(8px,2cqw,20px)}
+.cozy-dock-caption{font-size:clamp(12px,1.9cqw,18px);color:#77334a}
+.cozy-open{min-height:44px;background:linear-gradient(#fff7df,#ffdca7);border:1.5px solid #8a4d48;padding:5px 13px;border-radius:20px;box-shadow:0 2px #ad6658;color:#77334a;font-size:clamp(14px,2.1cqw,20px);white-space:nowrap;line-height:1.1}
+#cozy-dock{flex-wrap:wrap}
+#coupon-open{background:linear-gradient(#fff7df,#ffd8d8)}
+@media(max-width:500px){#cozy-dock .cozy-dock-caption{display:none}#cozy-dock{justify-content:center;gap:6px}#cozy-dock .cozy-open{flex:1;min-width:0}}
+.lab-card .coupon-ticket{align-self:stretch}
+@media(max-width:550px){.lab-card .coupon-ticket,.lab-card .lab-subtitle{grid-column:2}}
+#modal.review-dialog{width:min(820px,95vw);max-height:92dvh;background:#fff2dc;color:#69383f;padding:clamp(12px,3vmin,26px)}
+.review-kicker{color:#8e5961;letter-spacing:.07em;margin:0 24px .4em;font-size:13px}.review-shell p{max-width:48ch;margin:.5em auto;line-height:1.35}.review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;text-align:left}.review-group{grid-column:1/-1;color:#8f4057;font-size:20px;margin:.7em 0 .1em}.review-row{border:1px solid #d5ab90;border-radius:12px;padding:8px;display:grid;gap:6px;background:#fff9ed}.review-title{font-size:clamp(14px,2.4vmin,18px)}.review-options{display:flex;gap:4px}.review-option{flex:1;min-width:0;min-height:44px;background:#fbe6d6;border:1px solid #d5a28d;color:#783e48;border-radius:10px;font-size:clamp(11px,1.8vmin,14px);padding:3px}.review-option[aria-pressed=true]{background:#e5efcc;border:2px solid #78945d;color:#416344}.review-option[data-review-status=change][aria-pressed=true]{background:#ffead1;border-color:#bc853d;color:#996331}.review-option[data-review-status=skip][aria-pressed=true]{background:#f8ced1;border-color:#ca7a81;color:#a33d4b}.review-note{font:inherit;font-size:14px;min-height:3em;width:100%;border:1px solid #d8b8a4;background:#fffdf8;color:#683844;border-radius:8px;resize:vertical;padding:6px}.review-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0}.review-actions button{min-height:44px}
+@media(max-width:620px){.review-list{grid-template-columns:1fr}}
+/* Calendar and primary action belong to the illustrated room, not the added dock. */
+@media(orientation:landscape) and (min-width:701px){
+ #lobby.cozy-enabled{width:min(96vw,calc(var(--room-width) - 12px),calc((var(--room-height) - 76px)*1.28),1450px)}
+ #lobby #panel{position:absolute;inset-inline:0;top:10cqw;aspect-ratio:3/2;pointer-events:none}
+ #lobby #panel :is(#days,#play){pointer-events:auto}
+ #lobby #panel #days{top:23.7%;height:15.5%}
+}
+@media(min-aspect-ratio:16/10) and (max-height:550px){
+ #lobby.cozy-enabled{width:min(96vw,calc(var(--room-width) - 12px),calc((var(--room-height) - 68px)*1.62))}
+ #lobby #panel{position:static;inset:auto;aspect-ratio:auto;pointer-events:auto}
+ #lobby #panel #days{height:100%}
+}
+#cozy-dock #all-games-open{position:static;inset:auto;min-height:44px;margin:0;font:inherit;box-shadow:0 2px #ad6658}
+@media(max-width:700px){#cozy-dock #all-games-open{font-size:clamp(12px,2.1cqw,20px)}#cozy-dock .cozy-open{padding-inline:7px}}
+@media(max-width:500px){
+ #cozy-dock .cozy-open{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+}
+@media(max-width:400px) and (max-aspect-ratio:1/1){
+ #cozy-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #cozy-dock .cozy-open{width:100%;margin:0}
+}
+#modal.episode #content{padding-top:calc(48px + env(safe-area-inset-top,0px))}
+
+@media (min-width:701px) and (aspect-ratio:1/1){#lobby.cozy-enabled{width:min(96vw,62dvh)}}
+#modal.plan-dialog{width:min(720px,94vw);max-height:92dvh;background:#fff2dc;color:#683c42}.plan-kicker{color:#955565;letter-spacing:.07em;margin:0 24px .4em;font-size:13px}.plan-shell h2{color:#934158}.plan-shell p{max-width:48ch;margin:.5em auto;line-height:1.35}.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}.plan-card{display:grid;gap:7px;background:#fff9ed;border:1px solid #d5ab90;border-radius:14px;padding:12px}.plan-day{font-size:clamp(17px,2.4vmin,22px);color:#93465a;font-weight:bold}.plan-choice{width:100%;min-height:44px;font:inherit;background:#fbe6d6;border:1px solid #c9947c;border-radius:10px;color:#69383f;padding:6px}.plan-detail{font-size:14px;color:#825d56;min-height:2em;line-height:1.25}.plan-play{min-height:44px;font-size:15px;margin:0}.plan-summary{color:#855565}.plan-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.plan-actions button{min-height:44px;margin:0}
+@media(max-width:550px){.plan-grid{grid-template-columns:1fr}}
+#modal.levels-dialog{width:min(720px,95vw);max-height:92dvh;background:#fff2dc;color:#683c42}.level-shell h2{color:#934158}.level-kicker{color:#955565;letter-spacing:.07em;margin:0 24px .4em;font-size:13px}.level-explanation{max-width:48ch;margin:.5em auto 1em;line-height:1.35}.level-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}.level-card{min-height:110px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:start;text-align:left;padding:12px;background:#fff9ed;border:1.5px solid #ca947a;border-radius:14px;color:#69383f;box-shadow:0 2px #c38978}.level-card:disabled{opacity:.6;cursor:default}.level-number{font-size:clamp(17px,2.4vmin,22px);font-weight:bold;background:#ffddbd;color:#93465a;border:1px solid #d5ab90;border-radius:12px;padding:5px 9px;grid-row:span 3}.level-title{font-size:clamp(17px,2.4vmin,21px)}.level-goal,.level-note{font-size:clamp(13px,1.8vmin,16px);line-height:1.25;color:#825d56;grid-column:2}.level-note{font-weight:bold;color:#9b4962}.level-actions{display:flex;justify-content:center;gap:8px;margin:12px 0}.level-actions button{min-height:44px}
+@media(max-width:550px){.level-grid{grid-template-columns:1fr}}
+/* Second entrance to the existing coupon game, placed on the actual drawn top garland. */
+#garland-play{position:absolute;z-index:4;left:34%;top:1.5%;width:31%;height:11%;border-radius:18px;background:transparent;min-height:44px}
+#garland-play:hover,#garland-play:focus-visible{outline:2px dashed #fff8c4;outline-offset:-3px;background:#ffe38b1c;filter:none}

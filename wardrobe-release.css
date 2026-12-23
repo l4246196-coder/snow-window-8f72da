@@ -1,0 +1,33 @@
+#wardrobe-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#closet{left:1.6%;top:46%;min-height:44px;font:clamp(12px,1.9cqw,20px)/1.1 Pangolin,system-ui;padding:.35em .62em;background:linear-gradient(#fff9dc,#ffe5b1);border:2px solid #8a4433;box-shadow:0 3px #a54739}
+dialog.wardrobe{width:min(97vw,900px);max-width:97vw;padding:clamp(.65rem,2vmin,1.1rem);max-height:94dvh;font-size:clamp(15px,2.1vmin,20px);background:#fff3d9}
+.wardrobe h2{margin:.1em 0;letter-spacing:.02em}
+.wardrobe-kicker{margin:.3em 0 .7em;color:#9e5849}
+.wardrobe-fit{display:grid;grid-template-columns: minmax(0,1.35fr) minmax(252px,1fr);align-items:start;gap:12px}
+.wardrobe-stage{position:relative;background:#b76c43;border:2px solid #8f4637;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 2px #f4c38b}
+.wardrobe-stage canvas{display:block;width:100%;height:auto}
+.wardrobe-stage-names{display:flex;justify-content:space-around;background:#fff0d6;padding:.4em;color:#873e31;border-top:solid 1px #b96e4a}
+.wardrobe-controls{display:grid;gap:8px;min-width:0}
+.wardrobe-tabs,.wardrobe-actions{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.wardrobe-tabs button,.wardrobe-pair{min-height:44px;border:1px solid #bf8d6a;border-radius:12px;padding:.4em .8em;background:#fff9e9;flex:1}
+.wardrobe-tabs button[aria-pressed=true]{background:#f8d1c5;border-color:#bc5b54;color:#8e342b}
+.wardrobe-looks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.wardrobe-look{background:#fffaf0;border:1.5px solid #e6c6a9;border-radius:12px;min-height:54px;display:grid;grid-template-columns:28px 1fr;gap:5px;text-align:left;padding:7px;align-items:center;font-size:.88em;line-height:1.18}
+.wardrobe-look[aria-pressed=true]{background:#ffe5e1;border-color:#be545e;box-shadow:0 0 0 1px #be545e}
+.wardrobe-swatch{display:grid;place-items:center;width:27px;height:27px;border:1px solid #996b53;color:#643e35;background:var(--swatch);border-radius:50%;font-size:1.2em}
+.wardrobe-look small{display:none}.wardrobe-look i{display:none}
+.wardrobe-match .wardrobe-pair{width:100%;color:#854535}
+.wardrobe-actions{margin-top:5px;align-items:center}
+.wardrobe-actions .primary,.wardrobe-actions .soft{margin:0;min-height:44px}
+@media (max-aspect-ratio:1/1){
+ #closet{top:38%;font-size:12px;min-height:40px}
+ .wardrobe-fit{grid-template-columns:1fr}
+ .wardrobe-stage{width:min(100%,47dvh);margin:auto}
+ .wardrobe-actions{position:sticky;bottom:-.6rem;padding:.35rem;background:#fff3d9}
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+ #closet{top:42%;min-height:36px;font-size:12px}
+ .wardrobe-look{min-height:44px;padding:4px}
+ .wardrobe-fit{grid-template-columns:minmax(0,1.25fr) minmax(240px,1fr)}
+ .wardrobe-kicker{margin:.12em 0 .35em}.wardrobe-stage-names{padding:.2em}
+}

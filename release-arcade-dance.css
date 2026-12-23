@@ -1,0 +1,25 @@
+.dg-shell{--dg-cream:#ffefd4;--dg-ink:#2a354a;color:var(--dg-ink);background:#fff5e5;border:1px solid #d5b79e;border-radius:20px;padding:clamp(10px,2.4vw,20px);max-width:680px;margin:auto;text-align:left;line-height:1.35;font:500 clamp(15px,2.1vw,18px)/1.35 system-ui,sans-serif}
+.dg-shell *{box-sizing:border-box}.dg-shell [hidden]{display:none!important}.dg-shell button{touch-action:manipulation;cursor:pointer;font:inherit}.dg-shell :focus-visible{outline:3px solid #72496f;outline-offset:3px}
+.dg-heading{display:flex;align-items:baseline;gap:8px;justify-content:space-between;margin-bottom:7px;flex-wrap:wrap}
+.dg-heading span{font-size:10px;font-weight:800;letter-spacing:.13em;color:#79534c}.dg-heading strong{font:700 clamp(20px,4.7vw,29px)/1.2 Georgia,serif;color:#693f4b}
+.dg-art{display:block;width:100%;height:auto;max-height:155px;border-radius:14px;background:#24354c}
+.dg-person{transform-box:fill-box;transform-origin:50% 90%}
+.dg-intro p{margin:10px 0;color:#594d46}.dg-intro .dg-goals{font-size:.88em}
+.dg-choices,.dg-pads,.dg-bottom,.dg-hud{display:flex;align-items:center;gap:8px}
+.dg-choices,.dg-pads{justify-content:center;flex-wrap:wrap}.dg-choices button,.dg-pads button,.dg-pause{border:1px solid #9a6d69;border-radius:12px;padding:8px 14px;min-height:44px;background:#fffafe;color:#613f4c;box-shadow:0 2px 0 #caae9c}
+.dg-choices button{flex:1;min-width:145px;font-weight:750}.dg-choices [data-start="duet"]{background:#834a60;color:white;border-color:#704054}
+.dg-hud{margin:10px 0 7px;justify-content:space-between;flex-wrap:wrap;font-size:.84em}.dg-hud strong{color:#75495a;font-size:1.08em}
+.dg-score,.dg-time{padding:3px 8px;border:1px solid #dac7ae;border-radius:22px;background:#fff9ed;font-variant-numeric:tabular-nums}
+.dg-track{position:relative;overflow:hidden;height:clamp(85px,15vh,111px);border:1px solid #576176;border-radius:12px;background:repeating-linear-gradient(90deg,transparent 0 calc(20.75% - 1px),#b0c7ca33 calc(20.75% - 1px) 20.75%),linear-gradient(180deg,#39415a 0 49.5%,#526378 49.5% 50.5%,#293d53 50.5%)}
+.dg-line{position:absolute;inset:0 auto 0 17%;width:3px;background:#ffe19a}.dg-target{position:absolute;inset:0 auto 0 17%;width:8%;background:#ffdf8d26;transform:translateX(-50%);border-inline:1px dashed #ffe3b16b}
+.dg-note{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);min-width:28px;height:28px;padding:0 3px;border-radius:9px;font:700 19px/1 system-ui,sans-serif;background:#ffd1d6;color:#7a354e;border:2px solid #fff0dd;box-shadow:0 1px 5px #11192d77}
+.dg-note.dg-lane-0{top:26%}.dg-note.dg-lane-1{top:75%;background:#b4dce0;color:#255a6b}
+.dg-cue{text-align:center;background:#f5e9d7;border:1px dashed #ceb198;border-radius:9px;min-height:33px;padding:4px 9px;margin:6px 0;color:#674d4d;font-weight:700}
+.dg-cue[data-now=true]{background:#e2edde;border-color:#819479;color:#304d3c}
+.dg-pads{gap:7px}.dg-pads button{flex:1;min-width:110px;min-height:54px;font-weight:750;color:#6b3247;background:#fbdbe1;display:grid;place-content:center}
+.dg-pads [data-pad="1"]{color:#245367;background:#d5eced;border-color:#74969b}.dg-pads button small{font-size:10px;font-weight:600;opacity:.8}
+.dg-pads button[data-lit=true]{box-shadow:inset 0 0 0 2px #735867,0 2px 0 #b6a58c}.dg-pads button:disabled{opacity:.5}
+.dg-bottom{justify-content:space-between;min-height:43px;margin-top:8px}.dg-msg{font-size:.9em;color:#6a4b50}.dg-pause{flex:none;padding:6px 10px;font-size:.85em}
+.dg-shell[data-mode=calm] .dg-cue,.dg-shell[data-still=true] .dg-cue{min-height:52px;display:grid;place-items:center;font-size:1.12em}
+@media(prefers-reduced-motion:no-preference){.dg-shell:not([data-still=true])[data-step="0"] .dg-masha{transform:translate(-3px,-3px) rotate(-5deg)}.dg-shell:not([data-still=true])[data-step="1"] .dg-dima{transform:translate(3px,-3px) rotate(5deg)}.dg-person{transition:transform .12s ease-out}}
+@media(max-height:500px) and (orientation:landscape){.dg-art{max-height:76px}.dg-track{height:60px}.dg-note{height:23px;min-width:23px;font-size:15px}.dg-shell{padding:8px 11px}.dg-hud{margin:4px 0}.dg-pads button{min-height:44px;padding:4px 9px}}

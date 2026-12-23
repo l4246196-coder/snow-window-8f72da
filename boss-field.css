@@ -1,0 +1,56 @@
+/* Day 24 / Dima. Existing grid and card hit regions remain in place. */
+#field.dima-battle .hud{gap:1cqw}
+#field.dima-battle .hud strong{
+ flex:1 1 auto;min-width:0;white-space:normal;line-height:1.04;text-wrap:balance;
+ font-size:clamp(13px,min(2.82vmin,2.1cqw),28px);min-height:2.55em;
+ color:#fff1b1;background:linear-gradient(160deg,#613958,#261f4a)
+}
+#field.dima-battle[data-dima-stage="2"] .hud strong{background:linear-gradient(160deg,#773cb7,#38205d);color:#fff3ff}
+#field.dima-battle[data-dima-stage="3"] .hud strong{background:linear-gradient(160deg,#0d7283,#172349);color:#fff2ba}
+#field.dima-battle #count{color:#fff2cd;background:linear-gradient(#922a59,#491f45);font-variant-numeric:tabular-nums;min-width:6.25em}
+#field.dima-battle .track{position:relative;width:100%;height:clamp(10px,2vmin,15px);border:2px solid #131936;overflow:visible}
+#field.dima-battle .track div{background:linear-gradient(#ffca67 5%,#f65e66 49%,#cf3063);box-shadow:0 1px 0 #fff1ae inset}
+#field.dima-battle .track:before,#field.dima-battle .track:after{
+ content:"";position:absolute;z-index:1;pointer-events:none;width:3px;inset-block:-3px;left:35%;border-radius:4px;
+ background:#fff3bd;box-shadow:0 0 0 1.5px #42163b
+}
+#field.dima-battle .track:after{left:70%}
+#field.dima-battle #hint{display:grid;place-items:center;min-height:2em;line-height:1.1;
+ color:#ebf9ff;background:linear-gradient(#224879,#152443);text-wrap:balance;
+ padding:.27em .72em;font-size:clamp(15px,3.2vmin,25px)}
+#field.dima-battle #hint[data-mode=open]{background:linear-gradient(#1b795d,#074330);border-color:#9cffa5;color:#fffdcb}
+#field.dima-battle #hint[data-mode=purple],#field.dima-battle #hint[data-mode=cast]{background:linear-gradient(#6935a9,#371558);border-color:#e7bcff;color:white}
+#field.dima-battle #hint[data-mode=fire],#field.dima-battle #hint[data-mode=opening]{background:linear-gradient(#a6361e,#762247);border-color:#ffcd7d;color:#fff4bb}
+#field.dima-battle #hint[data-mode=change]{background:#263b61;border-color:#94f3fb;color:#fff1ab}
+@media (orientation:portrait){
+ #field.dima-battle .hud{font-size:clamp(12px,3.4vw,27px);gap:.68cqw}
+ #field.dima-battle .hud strong{font-size:clamp(11px,3.1vw,22px);padding:.3em .16em;min-height:3.85em}
+ #field.dima-battle .hud b,#field.dima-battle .hud #count,#field.dima-battle .hud #rescue{padding:.37em .28em;min-width:0}
+ #field.dima-battle #hint{font-size:clamp(14px,3.8vw,22px)}
+}
+@media (max-width:355px) and (orientation:portrait){
+ #field.dima-battle .hud{font-size:11px}
+ #field.dima-battle .hud strong{font-size:10px}
+}
+@media (max-height:385px) and (orientation:landscape){
+ #field.dima-battle #hint{padding:.19em .6em;font-size:14px}
+}
+
+/* Additional finale patterns: fixed callout height prevents the whole garden
+   from jumping by a line when the counter hint appears. */
+#field.dima-battle #hint{display:block;width:min(100%,36em);min-height:2.55em;align-content:center}
+#field.dima-battle #hint[data-mode=spark]{border-color:#ffe69b;color:#fff4bb;background:linear-gradient(#6f3b12,#493118)}
+#field.dima-battle #hint[data-mode=vortex]{border-color:#98ffff;color:#ddfffb;background:linear-gradient(#116e76,#17364b)}
+#field.dima-battle #hint[data-mode=fall]{border-color:#ffb5ce;color:#fff4e7;background:linear-gradient(#932068,#501b57)}
+#field.dima-battle #hint[data-mode=summon]{border-color:#e8c1ff;color:#ffe9ff;background:linear-gradient(#73419b,#32214d)}
+#field.dima-battle #hint[data-mode=interrupt]{border-color:#8affb3;color:#f5ffc2;background:linear-gradient(#18644d,#184545)}
+#field.dima-battle .boss-counter{font-size:.87em;color:inherit;opacity:.94}
+#field.dima-battle .boss-counter:not(:empty)::before{content:" · ";white-space:pre}
+@media (orientation:portrait) and (max-width:460px){
+ #field.dima-battle .boss-counter:not(:empty){display:block}
+ #field.dima-battle .boss-counter:not(:empty)::before{content:none}
+}
+#field.dima-battle #hint .evacuate{
+ pointer-events:auto;vertical-align:middle;background:#ffe8a3;color:#42163b;
+ font:inherit;padding:.27em .58em;margin-left:.5em;min-height:40px;border-radius:20px
+}
