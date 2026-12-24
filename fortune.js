@@ -21,7 +21,7 @@
   const used=Object.values(h).flat();
   const available=numbers.filter(n=>!used.includes(n));
   const canSpin=active&&won.length<2&&available.length>0;
-  const pool=canSpin?available:(won.length?[...won,...available]:available.length?available:numbers);
+  const pool=canSpin?available:numbers;
   const step=360/pool.length;
   const colors=['#932942','#10534e','#bc493b','#183e47'];
   show(`<section class="fortune"><small>✦ &nbsp; ОТ ДИМЫ &nbsp; ✦</small>
@@ -35,7 +35,8 @@
   const disc=box.querySelector('.fw-disc'), msg=box.querySelector('[role=status]'), spin=box.querySelector('.fw-spin');
   disc.style.background='conic-gradient(from '+(-step/2)+'deg,'+pool.map((n,i)=>(i===pool.length-1&&i%4===0?'#183e47':colors[i%4])+' '+i*step+'deg '+(i+1)*step+'deg').join(',')+')';
   disc.innerHTML=pool.map((n,i)=>'<b style="transform:rotate('+i*step+'deg)">'+n+'</b>').join('');
-  if(!canSpin&&won.length)disc.style.transform='rotate('+(-pool.indexOf(won.at(-1))*step)+'deg)';
+  const lastSector=pool.indexOf(won.at(-1));
+  if(!canSpin&&lastSector>=0)disc.style.transform='rotate('+(-lastSector*step)+'deg)';
   const result=won.length?'На '+date(day+1)+' — подарок № '+won.join(' и № ')+' ♥. ':'';
   msg.textContent=result+(canSpin?'Осталось вращений сегодня: '+(2-won.length):!available.length?'Все подарки выбраны ♥':active?'Сегодня все вращения использованы.':day<24?'Первое вращение откроется 24 декабря.':'Все вращения закончились ♥');
   if(!canSpin)spin.remove();
