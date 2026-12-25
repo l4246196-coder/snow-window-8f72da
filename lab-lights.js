@@ -42,10 +42,10 @@
   @media(prefers-reduced-motion:reduce){.lab-garland-lamp{transition:none}}
   `;
   const COURSES=[
-    {title:'Первые огоньки',goal:'Пять узоров по 3–7 огней: прямо, с конца, по форме.',lengths:[3,4,5,6,7],rules:['plain','plain','plain','reverse','swap'],pace:1},
-    {title:'Зеркальное окно',goal:'Пять узоров по 4–8 огней: чаще меняй направление и следи за перестановками.',lengths:[4,5,6,7,8],rules:['plain','reverse','swap','reverse','swap'],pace:.92},
-    {title:'Двойное отражение',goal:'Пять узоров по 4–9 огней. После перестановки прочитай финал с конца.',lengths:[4,5,7,8,9],rules:['plain','reverse','swap','reverseSwap','reverseSwap'],pace:.85},
-    {title:'Полуночная гирлянда',goal:'Пять узоров по 5–10 огней. В финале вся гирлянда сдвигается, а ответ начинается с конца.',lengths:[5,6,7,9,10],rules:['plain','reverse','swap','reverseSwap','wheel'],pace:.8}
+    {title:'Первые огоньки',goal:'Пять узоров по 2–4 огня в прямом порядке.',lengths:[2,3,3,4,4],rules:['plain','plain','plain','plain','plain'],pace:1.25},
+    {title:'Зеркальное окно',goal:'До 5 огней. Последний узор повтори с конца.',lengths:[3,3,4,4,5],rules:['plain','plain','plain','plain','reverse'],pace:1.2},
+    {title:'Двойное отражение',goal:'До 6 огней. Следи за порядком и обменом местами.',lengths:[3,4,4,5,6],rules:['plain','plain','reverse','swap','swap'],pace:1.15},
+    {title:'Полуночная гирлянда',goal:'До 7 огней. В финале огни сдвинутся, повтори узор с конца.',lengths:[4,4,5,5,7],rules:['plain','reverse','swap','reverse','wheel'],pace:1.1}
   ];
   const TONES = [440, 554.37, 659.25, 830.61];
   const RULES = {
@@ -59,7 +59,7 @@
     title: 'Гирлянда на память',
     subtitle:'Четыре гирлянды по пять узоров',
     levels:COURSES.map(({title,goal})=>({title,goal})),
-    description: 'На каждом уровне пять узоров. Пройди четвёртый уровень, чтобы получить купон «Ты выбираешь, что смотрим вечером».',
+    description: 'Запомни пять узоров на каждом уровне. Можно повторять показ дважды.',
     icon: '✦',
     start(host, api) {
       const level=Math.max(1,Math.min(4,Math.trunc(Number(api.level)||1))),course=COURSES[level-1],MAX=course.rules.length;
@@ -67,7 +67,7 @@
       const root=document.createElement('section');root.dataset.level=String(level);
       root.className=ns;root.tabIndex=-1;root.setAttribute('aria-label','Гирлянда на память');
       root.innerHTML=`<style>${css}</style>
-        <div class="${ns}-head"><span>Узор <strong data-round>1 / 5</strong></span><span>Ошибок в запасе <strong data-lives>2</strong></span><span>Очки <strong data-score>0</strong></span></div>
+        <div class="${ns}-head"><span>Узор <strong data-round>1 / 5</strong></span><span>Ошибок в запасе <strong data-lives>4</strong></span><span>Очки <strong data-score>0</strong></span></div>
         <div class="${ns}-rule"><strong data-rule></strong><span data-rule-note></span></div>
         <p class="${ns}-status" aria-live="polite" aria-atomic="true"></p>
         <div class="${ns}-rail" role="group" aria-label="Лампочки. Клавиши от одного до четырёх выбирают место слева направо.">
@@ -79,7 +79,7 @@
       const q=sel=>root.querySelector(sel),buttons=[...root.querySelectorAll('[data-lamp]')],status=q('.lab-garland-status'),beats=q('.lab-garland-beats');
       const repeat=q('[data-repeat]'),next=q('[data-next]'),sRound=q('[data-round]'),sLives=q('[data-lives]'),sScore=q('[data-score]'),sRule=q('[data-rule]'),sRuleNote=q('[data-rule-note]');
       const control=new AbortController(),opt={signal:control.signal},normal=[0,1,2,3];
-      let round=1,errorsLeft=2,score=0,cleared=0,sequence=[],answer=[],mapping=normal.slice(),pair=[0,1],entered=0,replayed=false;
+      let round=1,errorsLeft=4,score=0,cleared=0,sequence=[],answer=[],mapping=normal.slice(),pair=[0,1],entered=0,replays=2;
       let practice=false,phase='ready',stopped=false,pulse,active=-1,timer,deadline=0,pending=null,left=0,nextAction=null;
       const rule=()=>course.rules[round-1];
       const backwards=()=>['reverse','reverseSwap','wheel'].includes(rule());
@@ -95,8 +95,8 @@
       function setMode(v){
         phase=v;root.dataset.phase=v;
         buttons.forEach(b=>b.setAttribute('aria-disabled',String(v!=='input')));
-        repeat.hidden=practice||v!=='input';repeat.disabled=!!replayed;
-        repeat.setAttribute('aria-disabled',String(replayed||v!=='input'||practice));repeat.textContent=replayed?'Показ использован':'Повторить показ · 1';
+        repeat.hidden=practice||v!=='input';repeat.disabled=!replays;
+        repeat.setAttribute('aria-disabled',String(!replays||v!=='input'||practice));repeat.textContent=replays?'Повторить показ · '+replays:'Повторы закончились';
         next.hidden=v!=='ready';next.disabled=v!=='ready';
       }
       function updateStats(){sRound.textContent=round+' / '+MAX;sLives.textContent=String(errorsLeft);sScore.textContent=String(score);}
@@ -124,8 +124,8 @@
         setMode('ready');next.textContent=label;nextAction=action;words(message);if(takeFocus)next.focus({preventScroll:true});
       }
       function exampleIntro(){
-        seen.add(rule());practice=true;sequence=[];replayed=false;entered=0;updateStats();hint();resetBoard();bar(0);
-        const initial=round===1?'Уровень '+level+' · '+course.title+'. Собери пять узоров. Можно ошибиться дважды. Один повтор показа на узор. ':'';
+        seen.add(rule());practice=true;sequence=[];replays=2;entered=0;updateStats();hint();resetBoard();bar(0);
+        const initial=round===1?'Уровень '+level+' · '+course.title+'. Собери пять узоров. Можно ошибиться четыре раза. Два повтора на узор. ':'';
         ready(initial+'Сначала пример из двух огней. Здесь ошибки не считаются.','Посмотреть пример',()=>begin(true));
       }
       function actualIntro(){
@@ -142,7 +142,7 @@
         return arr;
       }
       function begin(isExample){
-        practice=isExample;entered=0;replayed=false;
+        practice=isExample;entered=0;replays=2;
         sequence=practice?(backwards()?[2,0]:exchanged()?[1,3]:[0,1]):makeSeq(length());
         // Both shuffled shapes occur in the actual preview; retries preserve this exact swap.
         if(exchanged()){const unique=[...new Set(sequence)];const a=Math.floor(Math.random()*unique.length),others=unique.filter((_,i)=>i!==a);pair=[unique[a],others[Math.floor(Math.random()*others.length)]];}
@@ -188,7 +188,7 @@
         if(n!==answer[entered]){
           sound('wrong');
           if(practice){words('Попробуй ещё. Ищи фигуру «'+shapes[answer[entered]].name+'». Это только пример.');return;}
-          if(errorsLeft>0){errorsLeft--;updateStats();words('Не та форма. Продолжи с шага '+(entered+1)+'. '+(errorsLeft?'Ещё можно ошибиться один раз.':'Следующая ошибка завершит игру.'));return;}
+          if(errorsLeft>0){errorsLeft--;updateStats();words('Не та форма. Продолжи с шага '+(entered+1)+'. '+(errorsLeft?'Ошибок в запасе: '+errorsLeft+'.':'Следующая ошибка завершит игру.'));return;}
           setMode('between');words('Узор рассыпался. Можно попробовать ещё раз.');defer(finish,850);return;
         }
         sound(TONES[n]);bar(++entered);
@@ -207,7 +207,7 @@
       }
       next.addEventListener('click',()=>{if(phase==='ready'&&!document.hidden){const fn=nextAction;nextAction=null;fn?.();}},opt);
       buttons.forEach((b,i)=>b.addEventListener('click',()=>input(i),opt));
-      repeat.addEventListener('click',()=>{if(phase!=='input'||practice||replayed||stopped||document.hidden)return;replayed=true;showSequence();},opt);
+      repeat.addEventListener('click',()=>{if(phase!=='input'||practice||!replays||stopped||document.hidden)return;replays--;showSequence();},opt);
       root.addEventListener('keydown',e=>{if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-4]$/.test(e.key)&&phase==='input'){e.preventDefault();input(+e.key-1);}},opt);
       document.addEventListener('visibilitychange',visibility,opt);
       function cleanup(){if(stopped)return;stopped=true;clearStep();clearTimeout(pulse);nextAction=null;control.abort();api.signal?.removeEventListener('abort',cleanup);root.remove();}

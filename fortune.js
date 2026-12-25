@@ -1,5 +1,5 @@
 (()=>{
- const key=saveId+'-wheel', numbers=[1,3,4,6,7,8,9,10,11,12,13,14];
+ const key=saveId+'-wheel', numbers=[3,6,7,8,9,10,11,12,13,14];
  function today(){
   const d=new Date();
   return preview?24:d.getFullYear()===2026&&d.getMonth()===11?d.getDate():d<new Date(2026,11,24)?0:32;
@@ -11,7 +11,7 @@
  button.onclick=()=>open();
  function read(){
   const h=JSON.parse(localStorage.getItem(key)||'{}');
-  if(!h||Array.isArray(h)||typeof h!=='object'||Object.entries(h).some(([d,n])=>! /^(2[4-9]|3[01])$/.test(d)||!(Array.isArray(n)?n:[n]).every(v=>numbers.includes(v)||v===5)||(Array.isArray(n)&&n.length>2)))throw Error();
+  if(!h||Array.isArray(h)||typeof h!=='object'||Object.entries(h).some(([d,n])=>! /^(2[4-9]|3[01])$/.test(d)||!(Array.isArray(n)?n:[n]).every(v=>numbers.includes(v)||[1,4,5].includes(v))||(Array.isArray(n)&&n.length>2)))throw Error();
   return Object.fromEntries(Object.entries(h).map(([d,n])=>[d,Array.isArray(n)?n:[n]]));
  }
  function open(reward){

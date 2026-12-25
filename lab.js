@@ -4,6 +4,7 @@
  const list=Object.entries(globalThis.AdventLabGames??{});const L=window.AdventLevels;
  const scores=saveId+'-lab-scores';
  const rewards={
+  vault:{label:"Подарочный сертификат Ozon на 1000 рублей",goal:"Пройди 4 уровня"},
   kitchen:{label:"Любое блюдо заказывает Димас, срок неограничен",goal:'Пройди 4 уровня'},
   kitty:{label:"Купон на 5 свиданий, которые ты выберешь, срок неограничен",goal:'Пройди 4 уровня'},
   lights:{label:"Купон на 1000 лизей глазок, срок ограничен неделей.",goal:'Пройди 4 уровня'}

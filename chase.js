@@ -1,34 +1,46 @@
 'use strict';
-// Distances stay continuous when the tempo rises; each 20-second change ramps over two seconds.
+// Distances stay continuous when the tempo rises; each 10-second change ramps over two seconds.
 function chaseMeters(t){
  t=Math.max(0,t);
  let d=8*t+.008*t*t-.40*Math.sin(t*2*Math.PI/(16/3));
- for(let mark=20;mark<=120;mark+=20){const x=Math.max(0,t-mark);d+=.70*(x<2?x*x/4:x-1)}
+ for(let mark=10;mark<=120;mark+=10){const x=Math.max(0,t-mark);d+=.85*(x<2?x*x/4:x-1)}
  return d;
 }
 function chaseCourse(){
  const items=[],checks=[],patterns=['.j.','ddd','c..','.cc','jjj','d.d','c.c','jcd','cc.','ddc','cjj','cdc','.cd','djc','cjc','jdd'];
  const kind={j:'jump',c:'car',d:'duck',v:'van'};
- let vanAt=20,snowAt=40;
- for(let i=0,t=5;t<128;t+=Math.max(1.95,3.8-.052*i),i++){
-  t=Math.round(t*3)/3;
-  const phase=Math.min(6,Math.floor(t/20)),at=chaseMeters(t),snow=t>=snowAt;
-  let pattern=patterns[i%patterns.length],van=t>=vanAt&&!snow;
-  if(snow){pattern='...';snowAt=t+(phase>=4?8.5:12)}
-  else if(van){
-   const lane=i%3,letters=['.','.','.'];letters[lane]='v';
-   if(phase>=3)letters[(lane+1)%3]=i%2?'j':'d';
-   pattern=letters.join('');vanAt=t+(phase>=4?8:11)
+ let wave=0;
+ for(let phase=0;phase<13;phase++){
+  const count=3+Math.floor(phase/2);
+  const spacing=10/count;
+  for(let slot=0;slot<count;slot++,wave++){
+   const t=phase*10+(slot+.5)*spacing+(phase===0?1:0);
+   const at=chaseMeters(t);
+   const snow=phase>0&&(slot===1||(phase>=6&&slot===count-2));
+   const van=!snow&&phase>0&&slot===count-1;
+   let pattern=patterns[wave%patterns.length];
+   if(snow)pattern='...';
+   else if(van){
+    const lane=wave%3,letters=['.','.','.'];
+    letters[lane]='v';
+    if(phase>=2)letters[(lane+1)%3]=wave%2?'j':'d';
+    if(phase>=7)letters[(lane+2)%3]='c';
+    pattern=letters.join('');
+   }else if(phase>=3){
+    const obstacle=wave%2?'j':'d';
+    pattern=pattern.replaceAll('.',obstacle);
+   }
+   checks.push({t,at,pattern,snow,attacker:wave%2?1:3,done:false});
+   [...pattern].forEach((a,k)=>{if(kind[a])items.push({type:kind[a],lane:k-1,at,when:t})});
+   const safe=pattern.indexOf('.');
+   const best=snow?wave%3-1:safe>=0?safe-1:pattern.search(/[jd]/)-1;
+   for(let n=0;n<3;n++)items.push({type:'star',lane:best,at:at-4-2*n});
   }
-  checks.push({t,at,pattern,snow,attacker:i%2?1:3,done:false});
-  [...pattern].forEach((a,k)=>{if(kind[a])items.push({type:kind[a],lane:k-1,at,when:t})});
-  const clear=pattern.indexOf('.'),best=snow?(i%3)-1:clear!==-1?clear-1:pattern[1]!=='c'?0:pattern.indexOf('j')!==-1?pattern.indexOf('j')-1:pattern.indexOf('d')-1;
-  for(let n=0;n<3;n++)items.push({type:'star',lane:best,at:at-7-3*n});
  }
  return {items,checks};
 }
 function chaseMenu(){
- show('<div class="big">'+icon('paw')+"</div><h2 id=\"heading\">Машик, беги!</h2><p>25 декабря · Погоня по зимнему городу</p><p>Продержись 2 минуты 10 секунд. У тебя три сердца. Собирай звёзды и уворачивайся от препятствий.</p><div class=\"moves\">← → &nbsp; Сменить полосу<br>↑ &nbsp; Прыжок &nbsp; · &nbsp; ↓ &nbsp; Подкат</div><p>Каждые 20 секунд темп растёт. Голубой фургон объезжай. Видишь мишень от снежка? Смени полосу или сделай подкат. На телефоне работают свайпы и кнопки.</p>");
+ show('<div class="big">'+icon('paw')+"</div><h2 id=\"heading\">Машик, беги!</h2><p>25 декабря · Погоня по зимнему городу</p><p>Продержись 2 минуты 10 секунд. У тебя три сердца. Собирай звёзды и уворачивайся от препятствий.</p><div class=\"moves\">← → &nbsp; Сменить полосу<br>↑ &nbsp; Прыжок &nbsp; · &nbsp; ↓ &nbsp; Подкат</div><p>Каждые 10 секунд бег ускоряется. Препятствий и снежков становится больше. Голубой фургон объезжай. Видишь мишень от снежка? Смени полосу или сделай подкат. На телефоне работают свайпы и кнопки.</p>");
  action('Начать с заставкой',()=>startChase(false));
  action('Сразу к погоне',()=>startChase(true),'soft');
 }
@@ -187,7 +199,7 @@ function startChase(skip,introDone=false){
    for(const c of checks){
     if(c.done)continue;
     const diff=c.t-elapsed,playerLane=Math.round(r.x/2.56);
-    if(c.snow&&diff>0&&diff<=1.65&&c.aim===undefined){c.aim=playerLane;c.warnedAt=elapsed}
+    if(c.snow&&diff>0&&diff<=1.1&&c.aim===undefined){c.aim=playerLane;c.warnedAt=elapsed}
     const obstacle=c.snow?(c.aim===playerLane?'s':'.'):c.pattern[playerLane+1];
     if(diff<=0){
      c.done=true;
@@ -204,7 +216,7 @@ function startChase(skip,introDone=false){
      if(c.snow&&c.aim!==undefined){
       r.snow={lane:c.aim,left:diff,attacker:c.attacker};
       tip=obstacle==='s'?'Снежок! В сторону или ↓':'Снежок мимо!';
-     }else if(diff<1.6&&obstacle!=='.')tip=obstacle==='v'?'↔ Объедь фургон':obstacle==='c'?'← Обойди машину →':obstacle==='d'?'↓ Подкат':'↑ Прыжок';
+     }else if(diff<1.65&&obstacle!=='.')tip=obstacle==='v'?'↔ Объедь фургон':obstacle==='c'?'← Обойди машину →':obstacle==='d'?'↓ Подкат':'↑ Прыжок';
      break
     }
    }
@@ -222,7 +234,7 @@ function startChase(skip,introDone=false){
   $('#remaining').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
   hud.classList.toggle('intro',!run);$('.timeline').hidden=!run;
   $('.timeline i').style.width=(100*elapsed/LENGTH)+'%';
-  if(run&&!tip&&elapsed>=20&&elapsed%20<1.4)tip='Темп '+(1+Math.floor(elapsed/20))+' · Быстрее!';
+  if(run&&!tip&&elapsed>=10&&elapsed%10<1.4)tip='Темп '+(1+Math.floor(elapsed/10))+' · Быстрее!';
   guide.textContent=goSilent&&t<START?'Аудио недоступно · играем без музыки':t<3.8?'25 декабря  •  Машик, беги!':tip;
   guide.hidden=!guide.textContent;
   town.draw(t,r,items,dist(LENGTH));frame=requestAnimationFrame(loop)
