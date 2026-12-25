@@ -307,13 +307,16 @@ function makeTown(canvas){
     girl.head.rotation.y=-.32*stop;girl.head.rotation.x+=.21*stop
    }
   }
+  const talking=!run&&r.speaker;
+  const replyTime=r.replyTime||0;
   for(let i=1;i<people.length;i++){
    const p=people[i],col=[0,-1,0,1,-1.5,-.5,.5,1.5][i];
-   const row=i<=3?0:1,swivel=smooth((t-14.4-.14*i)/1.21);
+   const row=i<=3?0:1,swivel=t>=17.4?1:smooth((replyTime-3.15-.018*i)/.32);
    p.root.rotation.y=pi*swivel;
    p.root.position.set(col*1.44+(run?.28*sin(t*3+i):0),0,3.2+row*1.35+(run?sin(t*2+i)*.15:0));
    p.head.rotation.y=-col*.15+.12*sin(t+i);
-   pose(p,run?distance*1.62+i:t+i,run?1:0,0,0,t>15.45&&t<16.75?.62:0)
+   pose(p,run?distance*1.62+i:t+(talking?replyTime*3:0)+i,run?1:0,0,0,talking===i?1:0);
+   if(talking===i){p.body.position.y+=.14;p.head.rotation.y=0;}
   }
   const cam=camera.position,wide=compact?1.33:1;
   let aim=new T.Vector3(),heroZ=girl.root.position.z;
@@ -322,11 +325,13 @@ function makeTown(canvas){
   }else if(t<11.2){
    const f=smooth((t-6)/5.2);
    cam.set(mix(4.3,4.65,f),mix(2.4,1.7,f),mix(1.9,1.3,f));aim.set(0,1.22,mix(heroZ*.48,1.35,f))
-  }else if(t<14.66){
+  }else if(t<14.66||(t<17.4&&!talking&&replyTime<3.15)){
    cam.set(1.25-.14*(t-11.2),2.02,3.04-(t-11.2)*.12);aim.set(0,1.81,0)
   }else if(t<17.4){
    cam.set(.55,1.75,-.75);aim.set(0,1.64,3.65);
-   cam.x=1.65;aim.x=.14
+   const focus=talking?([0,-1,0,1][talking]*1.44):0;
+   cam.x=focus+.35;aim.x=focus;
+   if(talking){cam.z=.18;aim.y=1.48;}
   }else if(t<19.7){
    const k=smooth((t-17.4)/2.3),angle=mix(1.62,0,k);
    cam.set(4.45*sin(angle),mix(2.15,compact?5.3:4.7,Math.min(1,k*1.52)),5.8*cos(angle));
@@ -379,10 +384,21 @@ function makeTown(canvas){
   }else{target.position.y=-90;snowShot.position.y=-90}
   const used={car:0,duck:0,jump:0,star:0,van:0};
   for(const field of items){
-   const z=distance-field.at-(field.type==='van'?2.8*Math.max(-1,Math.min(3,field.when-(t-r.start))):0);
+   const left=field.when-(t-r.start);
+   const movingCar=field.type==='car'||field.type==='van';
+   const z=distance-field.at-(movingCar?3.2*Math.max(-1,Math.min(3,left)):0);
    if(z>6||z< -90||field.taken)continue;
    const obj=stock[field.type][used[field.type]++];if(!obj)continue;
-   obj.position.set(field.lane*2.56,0,z);
+   let lane=field.lane;
+   if(field.type==='car'){
+    const progress=field.skid?clamp((1.85-left)/.8):1;
+    const slide=sin(progress*pi);
+    const direction=field.skid?field.skid.to-field.skid.from:0;
+    lane-=direction*(1-smooth(progress));
+    obj.rotation.y=-direction*slide*.38;
+    obj.rotation.z=-direction*slide*.12;
+    obj.position.set(lane*2.56,slide*.24,z);
+   }else obj.position.set(lane*2.56,0,z);
    if(field.type==='star'){obj.rotation.y=t*3.7;obj.position.y=.12*sin(t*4+z*.3)}
   }
   for(const type in stock)for(let i=used[type];i<stock[type].length;i++)stock[type][i].position.set(0,-90,0);

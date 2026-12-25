@@ -35,8 +35,19 @@ function chaseCourse(){
     const obstacle=wave%2?'j':'d';
     pattern=pattern.replaceAll('.',obstacle);
    }
-   checks.push({t,at,pattern,snow,attacker:wave%2?1:3,done:false});
-   [...pattern].forEach((a,k)=>{if(kind[a])items.push({type:kind[a],lane:k-1,at,when:t})});
+   const carLane=pattern.indexOf('c');
+   let skid=null;
+   if(phase>=1&&carLane>=0&&wave%3===0){
+    const from=carLane===1?(phase%2?0:2):1;
+    const lanes=[...pattern];
+    lanes[from]='.';
+    pattern=lanes.join('');
+    skid={from:from-1,to:carLane-1};
+   }
+   checks.push({t,at,pattern,snow,skid,attacker:wave%2?1:3,done:false});
+   [...pattern].forEach((a,k)=>{
+    if(kind[a])items.push({type:kind[a],lane:k-1,at,when:t,skid:skid?.to===k-1?skid:null});
+   });
    const safe=pattern.indexOf('.');
    const best=snow?wave%3-1:safe>=0?safe-1:pattern.search(/[jd]/)-1;
    for(let n=0;n<3;n++)items.push({type:'star',lane:best,at:at-4-2*n});
@@ -87,7 +98,7 @@ function chaseMenu(){
  chasePassword();
 }
 function showChaseMenu(){
- show('<div class="big">'+icon('paw')+"</div><h2 id=\"heading\">Машик, беги!</h2><p>25 декабря · Погоня по зимнему городу</p><p>Продержись 2 минуты 10 секунд. У тебя три сердца. Собирай звёзды и уворачивайся от препятствий.</p><div class=\"moves\">← → &nbsp; Сменить полосу<br>↑ &nbsp; Прыжок &nbsp; · &nbsp; ↓ &nbsp; Подкат</div><p>Каждые 10 секунд бег ускоряется. На финише скорость в пять раз выше! Препятствий и снежков становится больше. Голубой фургон объезжай. Видишь мишень от снежка? Смени полосу или сделай подкат. На телефоне работают свайпы и кнопки.</p>");
+ show('<div class="big">'+icon('paw')+"</div><h2 id=\"heading\">Машик, беги!</h2><p>25 декабря · Погоня по зимнему городу</p><p>Продержись 2 минуты 10 секунд. У тебя три сердца. Собирай звёзды и уворачивайся от препятствий.</p><div class=\"moves\">← → &nbsp; Сменить полосу<br>↑ &nbsp; Прыжок &nbsp; · &nbsp; ↓ &nbsp; Подкат</div><p>Каждые 10 секунд бег ускоряется. На финише скорость в пять раз выше! Препятствий и снежков становится больше. Машины заносит на соседнюю полосу. Следи за стрелкой и объезжай фургоны. Видишь мишень от снежка? Смени полосу или сделай подкат. На телефоне работают свайпы и кнопки.</p>");
  action('Начать с заставкой',()=>startChase(false));
  action('Сразу к погоне',()=>startChase(true),'soft');
 }
@@ -105,9 +116,9 @@ function startChase(skip,introDone=false){
  let caught=0,crash='',finalTime=0;
  let resumeLine=false,nextLine=0;
  const replies=[
-  [3.4,'comrade','Чего-чего, товарищ?'],
-  [6.6,'what','Чего?!'],
-  [8.1,'saying','Чего вы такое говорите?']
+  [3.15,'comrade','Чего-чего, товарищ?',2],
+  [6.28,'what','Чего?!',1],
+  [7.7,'saying','Чего вы такое говорите?',3]
  ];
  let replyClock=skip?10:0,replyIndex=0,replyText='';
  const schedule=[[3,'stop'],[9,'escape'],[17,'pharaoh'],[24,'fast'],[30,'lenin'],[36,'communism'],[43,'ussr'],[47.5,'agree'],[57,'laugh'],[72,'escape'],[86,'fell'],[96,'fast'],[113,'communism']];
@@ -143,7 +154,7 @@ function startChase(skip,introDone=false){
  $('#volume').onclick=()=>{state.sound=!state.sound;save();volume()};
  function seekIntro(){
   if(disposed||music.currentTime>=START)return;
-  voice.pause();said=true;replyClock=10;replyText='';manual=START-2.6;skipPending=true;
+  voice.pause();said=true;replyClock=10;replyText='';r.speaker=0;manual=START-2.6;skipPending=true;
   if(music.readyState>=1){music.currentTime=manual;skipPending=false}
   if(!paused&&music.paused)play();
  }
@@ -230,14 +241,17 @@ function startChase(skip,introDone=false){
   if(soundtrackTime>=14.66&&replyClock<10){
    if(!replyClock)music.pause();
    replyClock+=delta;
+   if(!replyIndex&&voice.ended)replyClock=Math.max(replyClock,replies[0][0]);
+   r.replyTime=replyClock;
    const reply=replies[replyIndex];
    if(reply&&replyClock>=reply[0]){
     replyIndex++;
     replyText=reply[2];
+    r.speaker=reply[3];
     chaseLine(reply[1]);
    }
    if(replyClock>=10){
-    replyText='';
+    replyText='';r.speaker=0;
     play();
    }
   }else if(goSilent)manual+=delta;
@@ -286,7 +300,8 @@ function startChase(skip,introDone=false){
      if(c.snow&&c.aim!==undefined){
       r.snow={lane:c.aim,left:diff,attacker:c.attacker};
       tip=obstacle==='s'?'Снежок! В сторону или ↓':'Снежок мимо!';
-     }else if(diff<1.65&&obstacle!=='.')tip=obstacle==='v'?'↔ Объедь фургон':obstacle==='c'?'← Обойди машину →':obstacle==='d'?'↓ Подкат':'↑ Прыжок';
+     }else if(c.skid&&diff<1.85&&diff>1.05)tip='Занос! Машина '+(c.skid.to>c.skid.from?'вправо →':'← влево');
+     else if(diff<1.65&&obstacle!=='.')tip=obstacle==='v'?'↔ Объедь фургон':obstacle==='c'?'← Обойди машину →':obstacle==='d'?'↓ Подкат':'↑ Прыжок';
      break
     }
    }
@@ -296,7 +311,7 @@ function startChase(skip,introDone=false){
   r.danger=Math.max(0,1-(t-hit)/3);r.shake=Math.max(0,1-(t-hit)*2);
   $('#dash').classList.toggle('ouch',r.shake>0);
   $('#jumpIntro').hidden=t>=START-2.7;
-  const bubble=replyText|| (t>=12.92&&t<14.66?'КОММУНИСТЫ ЧУШПАНЫ!':t>=START-3&&t<START?Math.ceil(START-t):run&&elapsed<.75?'БЕГИ!':t<reactionUntil?reaction:'');
+  const bubble=replyText|| (t>=12.92&&t<14.66||replyClock>0&&replyClock<3.15?'КОММУНИСТЫ ЧУШПАНЫ!':t>=START-3&&t<START?Math.ceil(START-t):run&&elapsed<.75?'БЕГИ!':t<reactionUntil?reaction:'');
   banner.hidden=!bubble;banner.textContent=bubble;
   banner.className=t<17?'line':'countdown';
   $('#lives').textContent='♥'.repeat(life);$('#stars').textContent='★ '+stars;
