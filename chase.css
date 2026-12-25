@@ -32,3 +32,13 @@ dialog.chasing{inset:0;margin:0;width:100vw;height:100dvh;max-height:none;max-wi
 #chasePad button{min-width:46px;min-height:46px;padding:0 .4em;font:bold 24px/1 system-ui;color:#fff4d7;background:#283851e8;border:2px solid #fff4d8c9;border-radius:14px;touch-action:manipulation}
 #chasePad button:active{background:#985338}
 #dash:has(#chasePad:not([hidden])) #guide{bottom:calc(68px + env(safe-area-inset-bottom));text-align:center;white-space:normal;width:max-content}
+#modal.chase-lock-dialog{background:#211321;color:#fff4ea;border:3px solid #ff6464;box-shadow:0 0 32px #ff494988}
+.chase-lock{padding:10px 0;animation:lock-enter .45s ease-out}
+.chase-lock #heading,.lock-beacon{color:#ff8585}
+.lock-beacon{font-size:52px;animation:lock-glow .65s ease-in-out 4 alternate}
+.chase-lock input{width:90%;font:inherit;font-size:22px;text-align:center;padding:12px;border:2px solid #ff8585;border-radius:14px;background:#fff9eb;color:#3b2338}
+.chase-lock [role=status]{min-height:1.3em;margin:12px 0 0}
+.chase-lock.unlocked #heading,.chase-lock.unlocked .lock-beacon,.chase-lock.unlocked [role=status]{color:#8ff6bf}
+@keyframes lock-enter{0%{transform:translateX(-10px)}30%{transform:translateX(9px)}60%{transform:translateX(-5px)}100%{transform:none}}
+@keyframes lock-glow{to{filter:drop-shadow(0 0 16px #f32);transform:scale(1.16)}}
+@media(prefers-reduced-motion:reduce){.chase-lock,.lock-beacon{animation:none}}

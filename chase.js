@@ -44,7 +44,49 @@ function chaseCourse(){
  }
  return {items,checks};
 }
+function chasePassword(){
+ show(`<section class="chase-lock">
+ <div aria-hidden="true" class="lock-beacon">⚠</div>
+ <h2 id="heading">Ошибка! Введите пароль!</h2>
+ <p>Машик, найди 6 букв на теле Димаса и собери из них слово.</p>
+ <form><input aria-label="Пароль" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" placeholder="••••••">
+ <p role="status"></p><button class="primary">Проверить</button></form></section>`,'chase-lock-dialog');
+ const form=box.querySelector('form'),input=form.querySelector('input'),status=form.querySelector('[role=status]');
+ let alarm;
+ function siren(){
+  if(!state.sound||!ctx)return;
+  const oscillator=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime;
+  oscillator.type='triangle';
+  for(let i=0;i<=6;i++)oscillator.frequency.linearRampToValueAtTime(i%2?880:430,start+i*.23);
+  gain.gain.setValueAtTime(.055,start);
+  gain.gain.linearRampToValueAtTime(0,start+1.38);
+  oscillator.connect(gain);gain.connect(ctx.destination);
+  oscillator.start(start);oscillator.stop(start+1.4);
+  alarm=oscillator;
+ }
+ cleanup=()=>{alarm?.stop();clearTimeout(timer)};
+ let timer;
+ siren();
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(input.value.toLowerCase().replace(/\s/g,'')!=='любовь'){
+   status.textContent='Пароль не подошёл. Проверь порядок букв ♥';
+   input.select();
+   return;
+  }
+  try{localStorage.setItem(saveId+'-chase-unlocked','1')}catch{}
+  input.disabled=true;form.querySelector('button').disabled=true;
+  status.textContent='Доступ открыт! ♥';
+  box.querySelector('.chase-lock').classList.add('unlocked');
+  alarm?.stop();
+  timer=setTimeout(showChaseMenu,700);
+ };
+}
 function chaseMenu(){
+ try{if(localStorage.getItem(saveId+'-chase-unlocked')==='1')return showChaseMenu()}catch{}
+ chasePassword();
+}
+function showChaseMenu(){
  show('<div class="big">'+icon('paw')+"</div><h2 id=\"heading\">Машик, беги!</h2><p>25 декабря · Погоня по зимнему городу</p><p>Продержись 2 минуты 10 секунд. У тебя три сердца. Собирай звёзды и уворачивайся от препятствий.</p><div class=\"moves\">← → &nbsp; Сменить полосу<br>↑ &nbsp; Прыжок &nbsp; · &nbsp; ↓ &nbsp; Подкат</div><p>Каждые 10 секунд бег ускоряется. На финише скорость в пять раз выше! Препятствий и снежков становится больше. Голубой фургон объезжай. Видишь мишень от снежка? Смени полосу или сделай подкат. На телефоне работают свайпы и кнопки.</p>");
  action('Начать с заставкой',()=>startChase(false));
  action('Сразу к погоне',()=>startChase(true),'soft');
@@ -62,7 +104,13 @@ function startChase(skip,introDone=false){
  const dist=chaseMeters;
  let caught=0,crash='',finalTime=0;
  let resumeLine=false,nextLine=0;
- const schedule=[[3,'stop'],[13,'pharaoh'],[24,'lenin'],[32.65,'fell'],[49,'laugh'],[86,'fell']];
+ const replies=[
+  [3.4,'comrade','Чего-чего, товарищ?'],
+  [6.6,'what','Чего?!'],
+  [8.1,'saying','Чего вы такое говорите?']
+ ];
+ let replyClock=skip?10:0,replyIndex=0,replyText='';
+ const schedule=[[3,'stop'],[9,'escape'],[17,'pharaoh'],[24,'fast'],[30,'lenin'],[36,'communism'],[43,'ussr'],[47.5,'agree'],[57,'laugh'],[72,'escape'],[86,'fell'],[96,'fast'],[113,'communism']];
  function chaseLine(id){
   if(!state.sound||disposed)return;
   voice.src='assets/chase-'+id+'.wav';voice.muted=false;voice.play().catch(()=>{})
@@ -95,8 +143,9 @@ function startChase(skip,introDone=false){
  $('#volume').onclick=()=>{state.sound=!state.sound;save();volume()};
  function seekIntro(){
   if(disposed||music.currentTime>=START)return;
-  voice.pause();said=true;manual=START-2.6;skipPending=true;
+  voice.pause();said=true;replyClock=10;replyText='';manual=START-2.6;skipPending=true;
   if(music.readyState>=1){music.currentTime=manual;skipPending=false}
+  if(!paused&&music.paused)play();
  }
  $('#jumpIntro').onclick=seekIntro;
  music.onloadedmetadata=()=>{if(skipPending)seekIntro()};
@@ -108,7 +157,7 @@ function startChase(skip,introDone=false){
  }
  function play(){
   prevNow=performance.now();
-  if(!goSilent)music.play().catch(e=>{if(!paused&&!disposed&&e.name!=='AbortError')silent()})
+  if(!goSilent&&!(replyClock>0&&replyClock<10))music.play().catch(e=>{if(!paused&&!disposed&&e.name!=='AbortError')silent()})
  }
  music.onerror=silent;
  if(!skip){voice.muted=true;voice.play().then(()=>{if(!said){voice.pause();voice.currentTime=0;voice.muted=!state.sound}}).catch(()=>{})}
@@ -130,7 +179,7 @@ function startChase(skip,introDone=false){
  window.addEventListener('storage',sharedSound);window.addEventListener('pagehide',park);
  let motionAt=-1;
  function moveSound(id){
-  if(last<motionAt||!voice.paused&&!voice.ended||schedule[nextLine]?.[0]-(last-START)<1.6)return;
+  if(last<motionAt||!voice.paused&&!voice.ended||schedule[nextLine]?.[0]-(last-START)<2.5)return;
   motionAt=last+3.1;chaseLine(id)
  }
  function steer(dir){
@@ -176,7 +225,22 @@ function startChase(skip,introDone=false){
  function loop(now){
   if(paused||disposed)return;
   if(finalTime){caughtScene(now);return}
-  if(goSilent)manual+=Math.min(.2,Math.max(0,(now-prevNow)/1000));
+  const delta=Math.min(.2,Math.max(0,(now-prevNow)/1000));
+  const soundtrackTime=goSilent?manual:music.currentTime;
+  if(soundtrackTime>=14.66&&replyClock<10){
+   if(!replyClock)music.pause();
+   replyClock+=delta;
+   const reply=replies[replyIndex];
+   if(reply&&replyClock>=reply[0]){
+    replyIndex++;
+    replyText=reply[2];
+    chaseLine(reply[1]);
+   }
+   if(replyClock>=10){
+    replyText='';
+    play();
+   }
+  }else if(goSilent)manual+=delta;
   prevNow=now;
   const t=goSilent?manual:music.currentTime;
   const stalled=last>=START&&t-last>.8;
@@ -194,7 +258,7 @@ function startChase(skip,introDone=false){
   if(run){
    while(nextLine<schedule.length&&elapsed>=schedule[nextLine][0]){
     const [at,id]=schedule[nextLine++];
-    if(elapsed-at<1&&(voice.paused||voice.ended))chaseLine(id)
+    if(elapsed-at<1&&(voice.paused||voice.ended||id==='agree'))chaseLine(id)
    }
    for(const a of items){
     if(a.type==="star"&&!a.taken&&a.at<previousDistance-1.55){a.taken=true;streak=0}
@@ -232,7 +296,7 @@ function startChase(skip,introDone=false){
   r.danger=Math.max(0,1-(t-hit)/3);r.shake=Math.max(0,1-(t-hit)*2);
   $('#dash').classList.toggle('ouch',r.shake>0);
   $('#jumpIntro').hidden=t>=START-2.7;
-  const bubble=t>=12.92&&t<14.66?'КОММУНИСТЫ ЧУШПАНЫ!':t>=14.9&&t<17.3?'ЧЕГО?!':t>=START-3&&t<START?Math.ceil(START-t):run&&elapsed<.75?'БЕГИ!':t<reactionUntil?reaction:'';
+  const bubble=replyText|| (t>=12.92&&t<14.66?'КОММУНИСТЫ ЧУШПАНЫ!':t>=START-3&&t<START?Math.ceil(START-t):run&&elapsed<.75?'БЕГИ!':t<reactionUntil?reaction:'');
   banner.hidden=!bubble;banner.textContent=bubble;
   banner.className=t<17?'line':'countdown';
   $('#lives').textContent='♥'.repeat(life);$('#stars').textContent='★ '+stars;
