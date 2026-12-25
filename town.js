@@ -287,6 +287,7 @@ function makeTown(canvas){
   const compact=w<h,run=t>=r.start,turn=smooth((t-16.5)/2.05),approach=smooth((t-2)/8.8);
   const girl=people[0],distance=r.distance;
   street.move((distance+36)%72-36);
+  scene.fog.density=.025/(1+Math.min(1,distance/1600)*.95);
   girl.root.position.set(r.x,0,-6.8*(1-approach));
   girl.root.rotation.y=pi*turn;
   const walking=sin(approach*pi);
@@ -379,7 +380,7 @@ function makeTown(canvas){
   const used={car:0,duck:0,jump:0,star:0,van:0};
   for(const field of items){
    const z=distance-field.at-(field.type==='van'?2.8*Math.max(-1,Math.min(3,field.when-(t-r.start))):0);
-   if(z>6||z< -70||field.taken)continue;
+   if(z>6||z< -90||field.taken)continue;
    const obj=stock[field.type][used[field.type]++];if(!obj)continue;
    obj.position.set(field.lane*2.56,0,z);
    if(field.type==='star'){obj.rotation.y=t*3.7;obj.position.y=.12*sin(t*4+z*.3)}

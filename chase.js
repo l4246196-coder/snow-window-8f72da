@@ -2,9 +2,14 @@
 // Distances stay continuous when the tempo rises; each 10-second change ramps over two seconds.
 function chaseMeters(t){
  t=Math.max(0,t);
- let d=8*t+.008*t*t-.40*Math.sin(t*2*Math.PI/(16/3));
- for(let mark=10;mark<=120;mark+=10){const x=Math.max(0,t-mark);d+=.85*(x<2?x*x/4:x-1)}
- return d;
+ const initialSpeed=8;
+ const speedIncrease=initialSpeed*4/12;
+ let distance=initialSpeed*t;
+ for(let mark=10;mark<=120;mark+=10){
+  const elapsed=Math.max(0,t-mark);
+  distance+=speedIncrease*(elapsed<2?elapsed*elapsed/4:elapsed-1);
+ }
+ return distance;
 }
 function chaseCourse(){
  const items=[],checks=[],patterns=['.j.','ddd','c..','.cc','jjj','d.d','c.c','jcd','cc.','ddc','cjj','cdc','.cd','djc','cjc','jdd'];
@@ -40,7 +45,7 @@ function chaseCourse(){
  return {items,checks};
 }
 function chaseMenu(){
- show('<div class="big">'+icon('paw')+"</div><h2 id=\"heading\">Машик, беги!</h2><p>25 декабря · Погоня по зимнему городу</p><p>Продержись 2 минуты 10 секунд. У тебя три сердца. Собирай звёзды и уворачивайся от препятствий.</p><div class=\"moves\">← → &nbsp; Сменить полосу<br>↑ &nbsp; Прыжок &nbsp; · &nbsp; ↓ &nbsp; Подкат</div><p>Каждые 10 секунд бег ускоряется. Препятствий и снежков становится больше. Голубой фургон объезжай. Видишь мишень от снежка? Смени полосу или сделай подкат. На телефоне работают свайпы и кнопки.</p>");
+ show('<div class="big">'+icon('paw')+"</div><h2 id=\"heading\">Машик, беги!</h2><p>25 декабря · Погоня по зимнему городу</p><p>Продержись 2 минуты 10 секунд. У тебя три сердца. Собирай звёзды и уворачивайся от препятствий.</p><div class=\"moves\">← → &nbsp; Сменить полосу<br>↑ &nbsp; Прыжок &nbsp; · &nbsp; ↓ &nbsp; Подкат</div><p>Каждые 10 секунд бег ускоряется. На финише скорость в пять раз выше! Препятствий и снежков становится больше. Голубой фургон объезжай. Видишь мишень от снежка? Смени полосу или сделай подкат. На телефоне работают свайпы и кнопки.</p>");
  action('Начать с заставкой',()=>startChase(false));
  action('Сразу к погоне',()=>startChase(true),'soft');
 }
@@ -179,6 +184,7 @@ function startChase(skip,introDone=false){
   if(!said&&t>=13){said=true;if(t<14.6)say()}
   const gain=(t>12.7&&t<13||!voice.paused&&!voice.ended)?.22:Math.max(0,Math.min(1,(END-t)/1.8));if(Math.abs(music.volume-gain)>.005)music.volume=gain;
   const run=t>=START,elapsed=Math.max(0,t-START);
+  const previousDistance=r.distance;
   r.distance=dist(elapsed);
   r.x+=Math.sign(lane*2.56-r.x)*Math.min(Math.abs(lane*2.56-r.x),dt*13);
   const u=Math.min(1,(t-jump)/.9);
@@ -191,8 +197,8 @@ function startChase(skip,introDone=false){
     if(elapsed-at<1&&(voice.paused||voice.ended))chaseLine(id)
    }
    for(const a of items){
-    if(a.type==="star"&&!a.taken&&a.at<r.distance-1.55){a.taken=true;streak=0}
-    if(a.type==='star'&&!a.taken&&Math.abs(a.at-r.distance)<1.55&&Math.abs(a.lane*2.56-r.x)<1.18){
+    if(a.type==="star"&&!a.taken&&a.at<previousDistance-1.55){a.taken=true;streak=0}
+    if(a.type==='star'&&!a.taken&&a.at<=r.distance+1.55&&a.at>=previousDistance-1.55&&Math.abs(a.lane*2.56-r.x)<1.18){
      a.taken=true;stars++;sfx("star",streak++);if(streak%6===0){award("run");reaction="★ "+streak+" подряд!";reactionUntil=t+.75}
     }
    }
