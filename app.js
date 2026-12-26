@@ -18,7 +18,7 @@ function readProgress(){try{return cleanProgress(JSON.parse(localStorage.getItem
 let state=readProgress()||cleanProgress();
 let lastSound=state.sound,lastReset=state.reset24||'';
 const dates=Array.from({length:8},(_,i)=>24+i);
-const playableDates=[24,25,26,27];
+const playableDates=[24,25,26,27,29];
 const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const modal=$('#modal'), box=$('#content');
 let cleanup,toastTimer,speechTimer,ctx;

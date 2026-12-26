@@ -3,7 +3,8 @@ const dayGames={
   24:{title:'Машик против долбаебов',play:levels},
   25:{title:'Машик, беги!',play:chaseMenu},
   26:{title:'Как достать Димаса',play:pranksMenu},
-  27:{title:'Это точно Димас?',play:playNight}
+  27:{title:'Это точно Димас?',play:playNight},
+  29:{title:'Рыбка для Китти',play:playKittyFish}
 };
 const prankPassKey=saveId+'-prank-pass-20261226';
 let prankPassed=false;
@@ -92,6 +93,27 @@ function playEpisode(episode,introDone=false){
   $('#close').setAttribute('aria-label','К эпизодам');
   frame.src='morning/index.html?v=treats&episode='+episode+'&sound='+(state.sound?'1':'0');
 }
+function playKittyFish(){
+  if(!available(29))return choose(29);
+  show('<h2 id="heading" class="episode-heading">Рыбка для Китти</h2><iframe title="Рыбка для Китти" id="episode-frame" allow="autoplay"></iframe>','episode');
+  const frame=$('#episode-frame');
+  const origin=location.protocol==='file:'?'null':location.origin;
+  const receive=event=>{
+    if(event.source!==frame.contentWindow||event.origin!==origin)return;
+    const data=event.data;
+    if(data?.type==='kittyfish-close')return closeModal();
+    if(data?.type!=='kittyfish-key'||data.day!==29||!available(29))return;
+    if(!Array.isArray(data.counts)||data.counts.length!==6||!data.counts.every(n=>Number.isInteger(n)&&n>=3&&n<=10))return;
+    grantDay(29);
+    choose(29);
+  };
+  window.addEventListener('message',receive);
+  cleanup=()=>{
+    window.removeEventListener('message',receive);
+    frame.remove();
+  };
+  frame.src='kittyfish/index.html?advent=29'+(preview?'&test=1':'')+'&sound='+(state.sound?'1':'0');
+}
 function allGames(){
   show('<h2 id="heading">Все испытания</h2><div id="all-games"></div>','lab-dialog');
   for(const [day,game] of Object.entries(dayGames)){
@@ -116,6 +138,7 @@ if(preview){
   editor.rel='noopener';
   document.body.append(editor);
   if(new URLSearchParams(location.search).get('day')==='night')playNight();
+  if(new URLSearchParams(location.search).get('day')==='kittyfish')playKittyFish();
 }
 
 
