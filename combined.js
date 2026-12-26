@@ -4,6 +4,7 @@ const dayGames={
   25:{title:'Машик, беги!',play:chaseMenu},
   26:{title:'Как достать Димаса',play:pranksMenu},
   27:{title:'Это точно Димас?',play:playNight},
+  28:{title:'Машик, режь!',play:playSlice28},
   29:{title:'Рыбка для Китти',play:playKittyFish}
 };
 const prankPassKey=saveId+'-prank-pass-20261226';
@@ -93,6 +94,23 @@ function playEpisode(episode,introDone=false){
   $('#close').setAttribute('aria-label','К эпизодам');
   frame.src='morning/index.html?v=treats&episode='+episode+'&sound='+(state.sound?'1':'0');
 }
+function playSlice28(){
+  if(!available(28))return choose(28);
+  show('<h2 id="heading" class="episode-heading">Машик, режь!</h2><iframe title="Машик, режь!" id="episode-frame" allow="autoplay"></iframe>','episode');
+  const frame=$('#episode-frame');
+  const origin=location.protocol==='file:'?'null':location.origin;
+  const receive=event=>{
+    if(event.source!==frame.contentWindow||event.origin!==origin)return;
+    const data=event.data;
+    if(data?.type==='slice-close')return closeModal();
+    if(data?.day!==28||data.stage!==7||!available(28))return;
+    if(data.type==='slice-finished')grantDay(28);
+    if(data.type==='slice-key'&&status(28)!=='ready')choose(28);
+  };
+  window.addEventListener('message',receive);
+  cleanup=()=>{window.removeEventListener('message',receive);frame.remove()};
+  frame.src='slice28/index.html?advent=28'+(preview?'&test=1':'')+'&sound='+(state.sound?'1':'0');
+}
 function playKittyFish(){
   if(!available(29))return choose(29);
   show('<h2 id="heading" class="episode-heading">Рыбка для Китти</h2><iframe title="Рыбка для Китти" id="episode-frame" allow="autoplay"></iframe>','episode');
@@ -138,6 +156,7 @@ if(preview){
   editor.rel='noopener';
   document.body.append(editor);
   if(new URLSearchParams(location.search).get('day')==='night')playNight();
+  if(new URLSearchParams(location.search).get('day')==='slice28')playSlice28();
   if(new URLSearchParams(location.search).get('day')==='kittyfish')playKittyFish();
 }
 

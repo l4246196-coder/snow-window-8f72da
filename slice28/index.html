@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Машик, режь!</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="field" aria-label="Игровое поле. Проводи по фруктам, обходи Китти."></canvas>
+<main id="intro" hidden>
+  <img id="logo" src="logo.webp" alt="Машик, режь!">
+  <div id="invite"></div>
+  <div id="protect"><img src="kitty.webp" alt="Китти"><b>Китти не режь!</b></div>
+</main>
+<div id="controls">
+  <button id="audio" aria-label="Звук"></button>
+  <button id="menu" aria-label="Этапы"></button>
+</div>
+<header id="hud" hidden>
+  <div id="lives"><img src="heart.webp"><img src="heart.webp"><img src="heart.webp"></div>
+  <div id="mission">
+    <div class="goals">
+      <span><span id="what"></span> <strong id="count"></strong></span>
+      <span id="extra" hidden><img src="bomb.webp" alt="Бомбы"><strong id="bombCount"></strong></span>
+    </div>
+    <div class="rail"><i id="bar"></i></div>
+  </div>
+  <div id="timer"></div>
+</header>
+<div id="notice"></div>
+<div id="shade" hidden>
+  <section id="panel" role="dialog" aria-labelledby="heading">
+    <div id="kicker"></div>
+    <img id="prize" src="key.webp" alt="" hidden>
+    <h1 id="heading"></h1>
+    <p id="reason"></p>
+    <div id="actions"></div>
+  </section>
+</div>
+<script src="music.js"></script>
+<script src="game.js"></script>
+</body></html>
