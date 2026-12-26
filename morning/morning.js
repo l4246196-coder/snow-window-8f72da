@@ -130,9 +130,19 @@
     toy:[3.9,'squeak',1.32,6],phone:[4.6,'phone',1.3,2],caught:[3.8,'caught',.4],
     morning:[3.6,'combo',.7],kitty:[3.4,'meow',.7],finale:[7.4,'chime',.7,7]
   };
+  const replies = {
+    intro: night ? ['plan',2.85] : null,
+    wake: ['wake',3.1], eyes: ['guessed',2.75], perfect: ['together',3.6],
+    caught: ['laugh',1.95], finale: ['ending',3.6]
+  };
   function scene(id){
     const [length,fx,when,panel]=cues[id];
-    film={id,length,age:0,fx,when,panel};
+    const first=id==='wake'?'water':id;
+    const [reply,earliest]=replies[id] || [];
+    const firstEnd=when+MorningDurations[first]+.22;
+    const replyAt=reply ? Math.max(earliest,firstEnd) : null;
+    const lastEnd=reply ? replyAt+MorningDurations[reply]+.22 : firstEnd;
+    film={id,length:Math.max(length,lastEnd),age:0,fx,when,panel,first,reply,replyAt,wait:0};
     $('stage').classList.add('scene');
     hover='';noticeUntil=0;
     for(const el of ['speech','reaction','flash','location'])hidden(el,true);
@@ -149,23 +159,30 @@
   function cut(dt){
     const f=film, id=f.id;
     const at=n=>f.age<=n&&f.age+dt>n;
+    // Give late downloads a bounded grace period before changing subtitles.
+    let transition=f.length;
+    if(f.reply && f.age<=f.replyAt)transition=f.replyAt;
+    if(f.age<=f.when)transition=f.when;
+    if(f.age+dt>=transition && f.wait<4.5 && audio.speaking()){
+      f.wait+=dt;
+      return;
+    }
     const hitTime={toy:1.05,water:.72,wake:.72,slap:.72,spray:.94,blackout:.6};
     if(at(hitTime[id]??.15)){
       if(id!=='sound'||!audio.voice('replacement'))audio.play(f.fx);
     }
-    if(at(f.when))line(id==='wake'?'water':id);
+    if(at(f.when)){line(f.first);f.wait=0;}
+    if(f.reply && at(f.replyAt)){
+      if(id==='finale')audio.play('meow');
+      line(f.reply);
+      f.wait=0;
+    }
     if(id==='intro'){
       if(at(.4))show('flash',night?night.title:'Доброе утро, любэмчик!');
-      if(night&&at(2.85))line('plan');
-      if(at(4.9))audio.play('meow');
+      if(at(night?f.length-.12:4.9))audio.play('meow');
     }
-    if(id==='wake'&&at(3.1))line('wake');
-    if(id==='eyes'&&at(2.75))line('guessed');
-    if(id==='perfect'&&at(3.6))line('together');
-    if(id==='caught'&&at(1.95)){line('laugh');audio.play('laugh')}
     if(id==='phone'&&at(1.05))audio.play('meow');
     if(id==='can'&&at(2.1))audio.play('fridge');
-    if(id==='finale'&&at(3.6)){audio.play('meow');line('ending')}
     if(at(f.length*.49)){
       const text=hud.pranks[id]||hud.combos[id];
       if(text){show('flash',text);audio.play(hud.combos[id]?'combo':'success',.62)}
@@ -252,7 +269,7 @@
     hud.draw(sim,t);
   }
   function start(){
-    audio.unlock();audio.pause(false);
+    audio.stopVoice();audio.unlock();audio.pause(false);
     t=0;nextSnore=7;nextStep=0;ending=false;
     const Simulation=night?.Sim || MorningSim;
     sim=new Simulation(points,dirs,emit);

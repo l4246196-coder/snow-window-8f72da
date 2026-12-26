@@ -1,8 +1,7 @@
 (() => {
   'use strict';
   if (new URLSearchParams(location.search).get('episode')!=='2') return;
-  // Записи эпизода 2. Например, replacement: 'voice2/remix.m4a' для пакости №4.
-  window.MorningVoices = {};
+
 
   // Screen coordinates, target dimensions, approach point and facing on the shared floor path.
   const layout = {

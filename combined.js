@@ -50,7 +50,7 @@ function playEpisode(episode,introDone=false){
   $('#close').onclick=pranksMenu;
   $('#close').title='К эпизодам';
   $('#close').setAttribute('aria-label','К эпизодам');
-  frame.src='morning/index.html?v=two&episode='+episode+'&sound='+(state.sound?'1':'0');
+  frame.src='morning/index.html?v=spoken26&episode='+episode+'&sound='+(state.sound?'1':'0');
 }
 function allGames(){
   show('<h2 id="heading">Все испытания</h2><div id="all-games"></div>','lab-dialog');

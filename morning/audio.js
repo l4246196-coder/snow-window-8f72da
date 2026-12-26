@@ -313,45 +313,84 @@
     }
   }
 
+  // Decode the episode once, then use the same audio clock as the effects on iOS.
+  const recordings = new Map();
+  function preloadVoices() {
+    if (location.protocol === 'file:') return;
+    for (const url of Object.values(window.MorningVoices)) {
+      if (recordings.has(url)) continue;
+      const ready = fetch(url).then(response => {
+        if (!response.ok) throw Error(url);
+        return response.arrayBuffer();
+      }).then(bytes => context.decodeAudioData(bytes)).catch(() => null);
+      recordings.set(url, ready);
+    }
+  }
   function stopVoice() {
     if (!oldVoice) return;
     const clip = oldVoice;
     oldVoice = null;
-    clip.onended = clip.onerror = null;
-    clip.pause();clip.removeAttribute('src');clip.load();
+    if (clip.node) {
+      clip.node.onended = null;
+      clip.node.stop();
+    }
+    if (clip.file) {
+      const file = clip.file;
+      file.onended = file.onerror = null;
+      file.pause();
+      file.removeAttribute('src');
+      file.load();
+    }
+
     if (context) output.gain.setTargetAtTime(.78, context.currentTime, .09);
   }
   function speak(file) {
     file.play().catch(() => {
-      if (file === oldVoice) stopVoice();
+      if (file === oldVoice?.file) stopVoice();
     });
   }
   function voice(id) {
     stopVoice();
     const url = window.MorningVoices?.[id];
     if (!audible() || !url) return false;
-    const file = new Audio(url);
-    oldVoice = file;
-    output.gain.setTargetAtTime(.39, context.currentTime, .034);
-    file.onended = file.onerror = () => {
-      if (oldVoice === file) stopVoice();
+    const clip = {};
+    oldVoice = clip;
+    const finish = () => {
+      if (oldVoice === clip) stopVoice();
     };
-    speak(file);
+    output.gain.setTargetAtTime(.32, context.currentTime, .034);
+    const ready = recordings.get(url);
+    if (ready) {
+      ready.then(buffer => {
+        if (clip !== oldVoice) return;
+        if (!buffer) return finish();
+        const node = clip.node = context.createBufferSource();
+        node.buffer = buffer;
+        node.connect(context.destination);
+        node.onended = finish;
+        node.start();
+      });
+    } else {
+      const file = clip.file = new Audio(url);
+      file.onended = file.onerror = finish;
+      speak(file);
+    }
     return true;
   }
   function update() {
     if (!context) return;
     if (audible()) {
       context.resume().catch(() => {});
-      if (oldVoice?.paused) speak(oldVoice);
+      if (oldVoice?.file?.paused) speak(oldVoice.file);
     } else {
       context.suspend().catch(() => {});
-      oldVoice?.pause();
+      oldVoice?.file?.pause();
     }
   }
   function unlock() {
     if (!context) {try {connect()} catch {context=null;return}}
     if (!context) return;
+    preloadVoices();
     if (!started) {
       started = true;
       measure(context.currentTime + .1, 0);
@@ -380,5 +419,5 @@
   document.addEventListener('visibilitychange',update);
   window.addEventListener('pagehide',e=>{parked=true;if(e.persisted)update();else stop()});
   window.addEventListener('pageshow',()=>{parked=false;update()});
-  window.MorningAudio = {unlock, setEnabled, pause, play, voice, stopVoice, stop};
+  window.MorningAudio = {unlock, setEnabled, pause, play, voice, speaking: () => Boolean(oldVoice), stopVoice, stop};
 })();
