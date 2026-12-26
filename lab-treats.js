@@ -109,16 +109,15 @@
  };
 
  const stages=[
-  {title:'Первый выстрел',hits:4,shots:7,speed:0,radius:29},
-  {title:'Плывущие сердечки',hits:5,shots:9,speed:65,radius:27},
-  {title:'Золотой ободок',hits:6,shots:11,speed:78,radius:25},
-  {title:'Мастер рикошетов',hits:7,shots:13,speed:105,radius:23}
+  {title:'На опережение',hits:5,shots:8,speed:82,radius:25,rule:'Лови движущиеся цели.'},
+  {title:'От борта',hits:6,shots:10,speed:104,radius:23,rule:'Перед попаданием нужен один отскок.'},
+  {title:'Смена угла',hits:7,shots:12,speed:116,radius:21,rule:'Чередуй один и два отскока. Следи за цифрой на цели.'},
+  {title:'Двойной рикошет',hits:8,shots:13,speed:130,radius:19,rule:'Сначала коснись шариком обоих бортов. Цели ускоряются.'}
  ];
  games.blooms={
-  title:'Блюм за блюмом',icon:'🫧',subtitle:'Лопай пузыри с сердечками прямым выстрелом или отскоком от бортика.',
-  levels:stages.map(({title,hits,shots},i)=>({
-   title,goal:'Целей — '+hits+', выстрелов — '+shots+'. Веди пальцем и отпусти для выстрела.'+
-    (i>=2?' Золотой пузырь лопнет только после рикошета.':'')
+  title:'Блюм за блюмом',icon:'🫧',subtitle:'Бей на опережение. Цифра на пузыре показывает, сколько нужно отскоков.',
+  levels:stages.map(({title,hits,shots,rule})=>({
+   title,goal:'Целей — '+hits+', выстрелов — '+shots+'. '+rule
   })),
   start(host,{level,signal,sound,finish}){
    const {hits,shots,speed,radius}=stages[level-1];
@@ -129,11 +128,13 @@
    const status=host.querySelector('output');
    const tip=host.querySelector('.bloom-tip');
    let count=0,left=shots,ball=null,aim=null,pointer=null,frame,last,burst=null;
-   let target,bank;
+   let target,required;
    function spawn(){
-    bank=level===4 || (level===3 && count%2===1);
-    target={x:48+pick(265),y:48+pick(76),vx:pick(2)?speed:-speed};
-    tip.textContent=bank?'Золотой ободок · сначала попади в борт':speed?'Цель движется · целься чуть впереди':'Коснись пузыря или веди пальцем';
+    required=[0,1,1+count%2,2][level-1];
+    const velocity=speed+count*(level===4?4:2);
+    const base=55+pick(54);
+    target={x:48+pick(265),y:base,base,age:0,vx:pick(2)?velocity:-velocity};
+    tip.textContent=['Веди пальцем и отпусти для выстрела','Один отскок от любого борта','Два отскока · по одному от каждого борта'][required];
    }
    function update(){
     status.textContent='♥ '+count+' / '+hits+'     Выстрелы · '+left;
@@ -186,16 +187,22 @@
      burst=null;
     }
     target.x+=target.vx*dt;
-    if(target.x<radius+5||target.x>355-radius)target.vx*=-1;
+    const min=radius+5, max=360-min;
+    if(target.x<min||target.x>max){
+     target.x=2*(target.x<min?min:max)-target.x;
+     target.vx*=-1;
+    }
+    target.age+=dt;
+    if(level>=3)target.y=target.base+(level===4?21:13)*Math.sin(target.age*2.35);
     if(!ball)return;
     const before=ball.bounces;
     step(ball,dt);
     if(before!==ball.bounces)sound('click');
-    const contact=Math.hypot(ball.x-target.x,ball.y-target.y)<=radius+10;
-    if(!contact && ball.y>=-10 && ball.bounces<=2)return;
-    const hit=contact&&(!bank||ball.bounces>0);
+    // A shielded target lets the shot pass until the required bounce.
+    const armed=!required||ball.bounces===required;
+    const hit=armed&&Math.hypot(ball.x-target.x,ball.y-target.y)<=radius+10;
+    if(!hit && ball.y>=-10 && ball.bounces<=(required||2))return;
     if(hit)count++;
-    if(contact&&!hit)tip.textContent='Сначала отскок от боковой стенки!';
     burst={x:ball.x,y:ball.y,hit,age:0};
     ball=null;
     update();
@@ -225,16 +232,16 @@
      const guide={x:180,y:290,vx:Math.sin(aim),vy:-Math.cos(aim),bounces:0};
      for(let i=0;i<90;i++){
       step(guide,10);
-      if(guide.y<0||guide.bounces>2)break;
-      dot(guide.x,guide.y,2.1,bank&&!guide.bounces?'#ffffff66':'#fff4af');
+      if(guide.y<0||guide.bounces>(required||2))break;
+      dot(guide.x,guide.y,2.1,guide.bounces<required?'#ffffff66':'#fff4af');
      }
     }
     if(!burst?.hit){
-     pearl(target.x,target.y,radius,bank);
+     pearl(target.x,target.y,radius,required>0);
      ctx.textAlign='center';
      ctx.font='bold 28px Arial';
-     ctx.fillStyle=bank?'#932146':'#fff';
-     ctx.fillText('♥',target.x,target.y+10);
+     ctx.fillStyle=required?'#70223e':'#fff';
+     ctx.fillText(required?String(required):'♥',target.x,target.y+10);
     }
     if(burst){
      const p=burst.age/.33;

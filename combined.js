@@ -5,7 +5,47 @@ const dayGames={
   26:{title:'Как достать Димаса',play:pranksMenu},
   27:{title:'Это точно Димас?',play:playNight}
 };
-function startDay(day){dayGames[day]?.play()}
+const prankPassKey=saveId+'-prank-pass-20261226';
+let prankPassed=false;
+function needsPrankPass(){
+  const now=Date.now();
+  if(preview||prankPassed||now<new Date(2026,11,26)||now>=new Date(2026,11,27))return false;
+  try{return localStorage.getItem(prankPassKey)!=='1'}catch{return true}
+}
+function startDay(day){
+  if(Number(day)===26&&needsPrankPass())return askPrankPass();
+  dayGames[day]?.play();
+}
+function askPrankPass(){
+  show(`<form class="prank-pass">
+    <div aria-hidden="true">🔐</div>
+    <h2 id="heading">Задание от Димы</h2>
+    <p>Машик, спроси у Димы, что нужно сделать, чтобы получить пароль ♥</p>
+    <label for="prank-code">Пароль</label>
+    <input id="prank-code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" required>
+    <p role="status"></p>
+    <button class="primary" type="submit">Открыть испытание</button>
+  </form>`,'prank-lock');
+  const form=box.querySelector('form');
+  const input=form.querySelector('input');
+  const feedback=form.querySelector('[role=status]');
+  input.oninput=()=>{feedback.textContent='';input.removeAttribute('aria-invalid')};
+  form.onsubmit=event=>{
+    event.preventDefault();
+    if(needsPrankPass()&&input.value.trim().toLowerCase()!=='пенис'){
+      feedback.textContent='Пароль не подошёл. Попробуй ещё раз ♥';
+      input.setAttribute('aria-invalid','true');
+      input.select();
+      return;
+    }
+    prankPassed=true;
+    try{localStorage.setItem(prankPassKey,'1')}catch{}
+    pranksMenu();
+  };
+  const timer=setTimeout(pranksMenu,Math.max(0,new Date(2026,11,27)-Date.now()));
+  cleanup=()=>clearTimeout(timer);
+  input.focus();
+}
 function grantDay(day){
   if(!state.opened.includes(day)&&!state.keys.includes(day)){
     state.keys.push(day);save();render();chime();
