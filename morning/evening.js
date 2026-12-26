@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  if (!['2','3'].includes(new URLSearchParams(location.search).get('episode'))) return;
+  if (new URLSearchParams(location.search).get('episode')!=='2') return;
   // Записи эпизода 2. Например, replacement: 'voice2/remix.m4a' для пакости №4.
   window.MorningVoices = {};
 

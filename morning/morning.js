@@ -5,7 +5,7 @@
   const night=window.Evening;
   const total=Object.keys(hud.pranks).length;
   const needed=total-2;
-  const episode=night?.live?3:night?2:1;
+  const episode=night?2:1;
   const embedded=window.parent!==window;
   if(embedded)document.querySelector('.episodes').hidden=true;
   document.querySelectorAll('.episodes a')[episode-1].setAttribute('aria-current','page');
@@ -14,7 +14,6 @@
     night.title ||= 'Димас, хватит играть!';
     document.querySelector('.title p').textContent=night.title;
     document.title='Как достать Димаса · '+night.title;
-    if(night.live)document.body.classList.add('live');
   }
   const spots={}, points={}, dirs={};
   // Position of the object, reach area, walking destination and facing direction.
@@ -83,8 +82,7 @@
     $('actions').firstChild?.focus({preventScroll:true});
   }
   action('close',close);
-  const manual=()=>night?.live ? dialog('Срываем стрим',
-    '<div class="manual"><p>Собери 13 клипов из 15. За все 15 увидишь секретный финал.</p><p>Бери вещи у искорок, выбирай их в кармане и нажимай на цель. Часть шуток работает с пустыми руками. Димас сам пойдёт проверять ловушки.</p><p>К креслу подходи на цыпочках, пока он смотрит в монитор. После шутки сразу прячься. Чередуй шкаф, кровать и диван.</p><p>После 5 и 10 клипов Димас ускоряется. В конце он слышит даже шаги рядом. При поимке теряешь сердце и последнюю ловушку, предмет возвращается. Три поимки завершают эфир.</p></div>',[['В эфир!']]) : night ? dialog('План на вечер',
+  const manual=()=>night ? dialog('План на вечер',
     '<div class="manual"><p>Устрой 10 пакостей из 12. За все 12 откроется секретный финал.</p><p>Касайся искорок, собирай предметы и применяй их из карманов. Лампочка подскажет следующий шаг.</p><p>Пока Дима в наушниках, подкрадись на цыпочках к креслу. Для подмены на компьютере дождись, пока он уйдёт.</p><p>Если Дима заметит подготовку, придётся начать её заново. Прячься в шкафу, под кроватью или за диваном. Дима запоминает укрытия. Три поимки — проигрыш.</p></div>',
     [['Понятно']]) : dialog('План на утро',
     '<div class="manual"><p>Устрой Диме 6 из 8 пакостей. За хитрые сочетания получишь бонус.</p><p>Касайся пола, чтобы идти. Ищи искорки на предметах. Выбери находку в кармане и коснись места, где её применить.</p><p>Ходи на цыпочках, пока Дима спит. Если он заметит пакость, беги в другую комнату или прячься в шкафу, за диваном или под кроватью.</p><p>Три поимки — и Дима тебя защекочет. После обхода он снова ляжет спать.</p></div><p class="note">На компьютере — стрелки, Tab и Enter, цифры 1–8 для карманов, C для цыпочек, H для подсказки, Esc для отмены.</p>',
@@ -189,7 +187,7 @@
     $('stage').classList.remove('scene');
     $('speech').className='';
     for(const el of ['skip','reaction','flash','speech'])hidden(el,true);
-    if(id==='intro')say(night?.live?'Собери 13 клипов! Спрячь колонку в кровати.':night?'Цель — 10 пакостей. Попробуй позвать Диму у кровати!':'Устрой 6 пакостей. Начни с кровати, пока Дима спит!');
+    if(id==='intro')say(night?'Цель — 10 пакостей. Попробуй позвать Диму у кровати!':'Устрой 6 пакостей. Начни с кровати, пока Дима спит!');
     else if(id==='finale'||id==='perfect')result(true);
     else sim.resume();
   }
@@ -217,8 +215,8 @@
     const n=sim.done.length;
     const report={won:win,pranks:[...sim.done],combos:[...sim.combos],score:sim.score};
     if(win&&embedded)parent.postMessage({type:'advent-complete',episode,report},location.protocol==='file:'?'*':location.origin);
-    if(win)window.dispatchEvent(new CustomEvent(night?.live?'live:complete':night?'evening:complete':'morning:complete',{detail:report}));
-    const perfectTitle=night?.live?'Китти, ты в топе!':night?'Теперь играем вдвоём!':'Идеальное утро!';
+    if(win)window.dispatchEvent(new CustomEvent(night?'evening:complete':'morning:complete',{detail:report}));
+    const perfectTitle=night?'Теперь играем вдвоём!':'Идеальное утро!';
     const title=win?n===total?perfectTitle:'Удалось, вредина!':'Защекотал!';
     const stars=win?'<div class="stars">'+('<svg><use href="#star"/></svg>').repeat(n-needed+1)+'</div>':'';
     const options=[['Ещё раз',start],['В меню',menu]];

@@ -12,19 +12,21 @@ function grantDay(day){
   }
 }
 function pranksMenu(){
-  show('<h2 id="heading">Как достать Димаса</h2><p>26 декабря · Пройди все три эпизода, чтобы получить ключик.</p><div id="prank-episodes"></div>','titleScreen');
+  show('<h2 id="heading">Как достать Димаса</h2><p>26 декабря · Пройди оба эпизода, чтобы получить ключик.</p><div id="prank-episodes"></div>','titleScreen');
   const completed=state.prankEpisodes??=[];
-  const names=['Доброе утро, любэмчик!','Димас, хватит играть!','Димас, ты в эфире!'];
+  if(completed.includes(1)&&completed.includes(2))grantDay(26);
+  const names=['Доброе утро, любэмчик!','Димас, хватит играть!'];
   names.forEach((name,index)=>{
     const episode=index+1;
     const unlocked=preview||episode===1||completed.includes(episode-1)||completed.includes(episode);
     const button=action((completed.includes(episode)?'✓ ':unlocked?'':'🔒 ')+episode+'. '+name,()=>playEpisode(episode),'soft',$('#prank-episodes'));
     button.disabled=!unlocked;
   });
-  if(completed.length===3)action('К окошку',()=>choose(26),'primary');
+  if(completed.includes(1)&&completed.includes(2))action('К окошку',()=>choose(26),'primary');
 }
 function playEpisode(episode,introDone=false){
- if(introDone!==true&&window.AdventGameIntro?.open(['morning','evening','stream'][episode-1],{kicker:'26 декабря · эпизод '+episode+'/3'},()=>playEpisode(episode,true),pranksMenu))return;
+ if(episode!==1&&episode!==2)return pranksMenu();
+ if(introDone!==true&&window.AdventGameIntro?.open(['morning','evening'][episode-1],{kicker:'26 декабря · эпизод '+episode+'/2'},()=>playEpisode(episode,true),pranksMenu))return;
   show('<h2 id="heading" class="episode-heading">Как достать Димаса</h2><iframe title="Как достать Димаса" id="episode-frame" allow="autoplay"></iframe>','episode');
   const frame=$('#episode-frame');
   const receive=event=>{
@@ -35,7 +37,7 @@ function playEpisode(episode,introDone=false){
     if(data.type!=='advent-complete'||data.report?.won!==true)return;
     const completed=state.prankEpisodes??=[];
     if(!completed.includes(episode)){completed.push(episode);save();}
-    if(completed.length===3){grantDay(26);$('#close').title='Ключик получен! К эпизодам';}
+    if(completed.includes(1)&&completed.includes(2)){grantDay(26);$('#close').title='Ключик получен! К эпизодам';}
   };
   window.addEventListener('message',receive);
   cleanup=()=>{
@@ -48,7 +50,7 @@ function playEpisode(episode,introDone=false){
   $('#close').onclick=pranksMenu;
   $('#close').title='К эпизодам';
   $('#close').setAttribute('aria-label','К эпизодам');
-  frame.src='morning/index.html?episode='+episode+'&sound='+(state.sound?'1':'0');
+  frame.src='morning/index.html?v=two&episode='+episode+'&sound='+(state.sound?'1':'0');
 }
 function allGames(){
   show('<h2 id="heading">Все испытания</h2><div id="all-games"></div>','lab-dialog');

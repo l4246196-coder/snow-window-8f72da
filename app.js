@@ -69,9 +69,9 @@ function migrateCalendar(){
  if(state.scheduleVersion===2)return;
  const progress=new Set([...state.opened,...state.keys]);
  state.prankEpisodes=[1,2,3].filter((episode,index)=>progress.has([26,28,30][index]));
- state.opened=state.opened.filter(day=>day<26||day===26&&state.prankEpisodes.length===3);
+ state.opened=state.opened.filter(day=>day<26||day===26&&state.prankEpisodes.includes(1)&&state.prankEpisodes.includes(2));
  state.keys=state.keys.filter(day=>day<26);
- if(state.prankEpisodes.length===3&&!state.opened.includes(26))state.keys.push(26);
+ if(state.prankEpisodes.includes(1)&&state.prankEpisodes.includes(2)&&!state.opened.includes(26))state.keys.push(26);
  state.scheduleVersion=2;
  save();
 }
