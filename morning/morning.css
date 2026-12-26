@@ -198,3 +198,22 @@ h2 {font-size:1.55em;line-height:1.05;font-weight:400;-webkit-text-stroke:.022em
 @keyframes pop {from {opacity:0;scale:.63}}
 @keyframes hop {0% {transform:translateY(-120%) scale(1.3)} 60% {transform:translateY(6%)}}
 @media (prefers-reduced-motion:reduce) {* {animation:none!important;transition:none!important}}
+
+#art .title {
+  background:linear-gradient(155deg,#fff8e6f7,#ffedc5ef);
+  border: .14em solid #fff9e6;
+  border-radius: 2em;
+  box-shadow:0 .3em 1em #50271336;
+  inset:8% 59% 8% 2%;
+}
+#art h1 {
+  font:900 2.64em/1.1 "Trebuchet MS",Arial,sans-serif;
+  letter-spacing:-.035em;
+  transform:none;
+  color:#542230;
+  filter:none;
+  -webkit-text-stroke:0;
+  text-shadow:0 .035em 0 white;
+}
+#art h1 span {color:#a62339}
+#art .title p {margin:.3em 0 1em;color:#58252b}

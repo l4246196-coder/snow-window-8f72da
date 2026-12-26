@@ -12,7 +12,7 @@ function grantDay(day){
   }
 }
 function pranksMenu(){
-  show('<h2 id="heading">Как достать Димаса</h2><p>26 декабря · Пройди оба эпизода, чтобы получить ключик.</p><div id="prank-episodes"></div>','titleScreen');
+  show('<h2 id="heading" class="prank-name">Как достать <span>Димаса</span></h2><p>26 декабря · Пройди оба эпизода, чтобы получить ключик.</p><div id="prank-episodes"></div>','titleScreen');
   const completed=state.prankEpisodes??=[];
   if(completed.includes(1)&&completed.includes(2))grantDay(26);
   const names=['Доброе утро, любэмчик!','Димас, хватит играть!'];
@@ -50,7 +50,7 @@ function playEpisode(episode,introDone=false){
   $('#close').onclick=pranksMenu;
   $('#close').title='К эпизодам';
   $('#close').setAttribute('aria-label','К эпизодам');
-  frame.src='morning/index.html?v=spoken26&episode='+episode+'&sound='+(state.sound?'1':'0');
+  frame.src='morning/index.html?v=treats&episode='+episode+'&sound='+(state.sound?'1':'0');
 }
 function allGames(){
   show('<h2 id="heading">Все испытания</h2><div id="all-games"></div>','lab-dialog');

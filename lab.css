@@ -35,3 +35,65 @@
 .vault-board button:active{transform:translateY(2px)}
 .vault-controls{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .vault-controls button{min-height:44px;font-size:15px}
+
+.treats {
+  width:min(100%,390px);
+  margin:0 auto 12px;
+  padding:12px;
+  border:3px solid #fff7db;
+  border-radius:24px;
+  background:linear-gradient(145deg,#80374b,#4d2139);
+  box-shadow:0 4px 0 #94514c;
+  text-align:center;
+}
+.treats output {display:block;color:#fff1cf;font-size:clamp(16px,3vw,21px);white-space:pre-wrap}
+.treat-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  width:min(100%,max(185px,42dvh));
+  margin:12px auto;
+}
+#modal .treat-grid button {
+  display:grid;
+  place-items:center;
+  margin:0;
+  padding:0;
+  width:100%;
+  min-width:0;
+  aspect-ratio:1;
+  border:2px solid #fee1ad;
+  border-radius:24%;
+  font-size:clamp(24px,min(10vw,6.4dvh),50px);
+  background:radial-gradient(circle at 50% 60%,#ffdfaa,#ec9c57);
+  box-shadow:inset 0 4px 6px #9f502847,0 3px #37132c;
+  opacity:1;
+  touch-action:manipulation;
+  transition:transform .1s,box-shadow .1s;
+}
+#modal .bites button:empty {background:#582239;border-color:#a96561}
+#modal .treat-grid button:enabled:active {transform:scale(.91)}
+#modal .treat-start {display:block;margin:0 auto;min-height:44px}
+#modal .treat-start[hidden] {display:none}
+.blooms {background:radial-gradient(ellipse at top,#29667b,#182041);box-shadow:0 4px 0 #1b2944}
+#modal .blooms .treat-grid button {
+  border-radius:50%;
+  border-color:#dbfaffaa;
+  color:white;
+  text-shadow:0 2px 3px #20224499;
+  background:radial-gradient(circle at 29% 21%,#fff 2%,transparent 10%),radial-gradient(circle at 50% 75%,var(--bubble),#132348 95%);
+  box-shadow:inset 0 -3px 6px #ffffff57;
+}
+.blooms button:nth-child(1){--bubble:#f5ab37}
+.blooms button:nth-child(2){--bubble:#fd508f}
+.blooms button:nth-child(3){--bubble:#00c7ac}
+.blooms button:nth-child(4){--bubble:#a280ff}
+.blooms button:nth-child(5){--bubble:#40b4ff}
+.blooms button:nth-child(6){--bubble:#ff7642}
+#modal .blooms .treat-grid button.glow {
+  background:#fffce3;
+  color:#373056;
+  transform:scale(1.09);
+  box-shadow:0 0 22px 4px var(--bubble);
+}
+@media(max-width:550px){.lab-card .coupon-ticket{grid-column:2}}

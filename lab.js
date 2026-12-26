@@ -4,15 +4,36 @@
  const list=Object.entries(globalThis.AdventLabGames??{});const L=window.AdventLevels;
  const scores=saveId+'-lab-scores';
  const rewards={
+  bites:{label:'200 кусаний · действует неделю',weekly:true},
+  blooms:{label:'500 блюмканий · действует неделю',weekly:true},
   vault:{label:"Подарочный сертификат Ozon на 1000 рублей",goal:"Пройди 4 уровня"},
   kitchen:{label:"Любое блюдо заказывает Димас, срок неограничен",goal:'Пройди 4 уровня'},
   kitty:{label:"Купон на 5 свиданий, которые ты выберешь, срок неограничен",goal:'Пройди 4 уровня'},
   lights:{label:"Купон на 1000 лизей глазок, срок ограничен неделей.",goal:'Пройди 4 уровня'}
  };
- const fallbackBest={}, fallbackEarned=new Set();
+ const fallbackBest={};
  const readBest=id=>{try{const n=localStorage.getItem(scores+'-'+id);return n===null?fallbackBest[id]:Math.max(Number(n)||0,fallbackBest[id]||0)}catch{return fallbackBest[id]}};
- const earned=id=>{try{return localStorage.getItem(saveId+'-coupon-'+id)==='1'||fallbackEarned.has(id)}catch{return fallbackEarned.has(id)}};
- function mark(id){fallbackEarned.add(id);try{localStorage.setItem(saveId+'-coupon-'+id,'1')}catch{toast('Купон открыт в этой сессии, но память браузера недоступна')}}
+ const fallbackCoupons = new Map();
+ function couponValue(id){
+  const fallback = fallbackCoupons.get(id);
+  try{return localStorage.getItem(saveId+'-coupon-'+id) || fallback}catch{return fallback}
+ }
+ const earned=id=>Boolean(couponValue(id));
+ function mark(id){
+  const value = rewards[id].weekly ? String(Date.now()) : '1';
+  fallbackCoupons.set(id,value);
+  try{localStorage.setItem(saveId+'-coupon-'+id,value)}
+  catch{toast('Купон открыт в этой сессии, но память браузера недоступна')}
+ }
+ function ticket(id){
+  const reward=rewards[id], value=couponValue(id);
+  if(!value)return (reward.weekly?'♡ Купон на ':'♡ Купон: ')+reward.label;
+  if(!reward.weekly)return '♥ Получен: '+reward.label;
+  const end=Number(value)+7*86400000;
+  const date=new Date(end).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  const active=Date.now()<end;
+  return (active?'♥ Купон на ':'⌛ Купон на ')+reward.label.split(' · ')[0]+(active?' · до ':' · срок истёк ')+date;
+ }
  function recordBest(id,n){fallbackBest[id]=n;try{localStorage.setItem(scores+'-'+id,String(n))}catch{}}
 
  const node=(name, cls, content)=>{
@@ -26,7 +47,7 @@
   for(const [id,g] of list){
    const b=node('button','lab-card');b.type='button';b.dataset.labGame=id;
    const pict=node('span','lab-glyph',g.icon??'★');pict.setAttribute('aria-hidden','true');
-   b.append(pict,node('strong','lab-card-title',g.title),node('span','lab-subtitle',g.subtitle||g.description),node('span','lab-subtitle','Уровни: '+L.progress('coupon',id)+' / 4'),node('span','coupon-ticket',(earned(id)?'♥ Получен: ':'♡ Купон: ')+rewards[id].label),node('span','lab-card-play',Number.isFinite(readBest(id))?'Рекорд: '+readBest(id)+' · Играть':'Играть →'));
+   b.append(pict,node('strong','lab-card-title',g.title),node('span','lab-subtitle',g.subtitle||g.description),node('span','lab-subtitle','Уровни: '+L.progress('coupon',id)+' / 4'),node('span','coupon-ticket',ticket(id)),node('span','lab-card-play',Number.isFinite(readBest(id))?'Рекорд: '+readBest(id)+' · Играть':'Играть →'));
    b.onclick=()=>choose(id,g);deck.append(b)
   }
  }
@@ -51,7 +72,7 @@
     box.querySelector('.lab-kicker').textContent=newCoupon?'♥ Новый купон!':out?.won===true?'★ Уровень пройден':record?'★ Новый результат':'✦ Игры для купонов';
     box.querySelector('#heading').textContent=out?.label||g.title;
     box.querySelector('.lab-score').textContent=n+' очков';
-    box.querySelector('.lab-details').textContent=(out?.details||'Ещё один зимний раунд?')+' · '+(earned(id)?'Купон: '+rewards[id].label:'Уровни: '+passed+' / 4'+(practice?' · Тест без награды':''));
+    box.querySelector('.lab-details').textContent=(out?.details||'Ещё один зимний раунд?')+' · '+(earned(id)?ticket(id):'Уровни: '+passed+' / 4'+(practice?' · Тест без награды':''));
     if(newCoupon)chime();
     const actions=box.querySelector('.lab-results-actions');
     if(out?.won===true&&!practice&&level<4&&passed>=level)action('Следующий уровень',()=>begin(id,g,level+1,false),'primary',actions);
