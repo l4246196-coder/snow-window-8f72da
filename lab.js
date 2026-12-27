@@ -11,6 +11,7 @@
   kitty:{label:"Купон на 5 свиданий, которые ты выберешь, срок неограничен",goal:'Пройди 4 уровня'},
   lights:{label:"Купон на 1000 лизей глазок, срок ограничен неделей.",goal:'Пройди 4 уровня'}
  };
+ for(const id of ['yard','icepark','pack','kiss','claw'])rewards[id]={label:'Сюрприз от Димы',pending:true};
  const fallbackBest={};
  const readBest=id=>{try{const n=localStorage.getItem(scores+'-'+id);return n===null?fallbackBest[id]:Math.max(Number(n)||0,fallbackBest[id]||0)}catch{return fallbackBest[id]}};
  const fallbackCoupons = new Map();
@@ -27,6 +28,7 @@
  }
  function ticket(id){
   const reward=rewards[id], value=couponValue(id);
+  if(reward.pending)return value?'♥ Победа сохранена · Приз объявит Дима':'♡ Сюрприз за 4 уровня';
   if(!value)return (reward.weekly?'♡ Купон на ':'♡ Купон: ')+reward.label;
   if(!reward.weekly)return '♥ Получен: '+reward.label;
   const end=Number(value)+7*86400000;
