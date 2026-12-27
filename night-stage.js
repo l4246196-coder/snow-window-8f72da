@@ -36,7 +36,12 @@ function nightStage(canvas,rooms,stills,reducedMotion){
     const {mode,age,speaker}=s;
     const travel=reducedMotion?0:1-Math.exp(-age*.23);
     const breath=.5+.5*sin(t*1.7);
-    if(mode==='warm'){
+    if(['wake','objects','outside','snow'].includes(mode)){
+      const index=['wake','objects','outside','snow'].indexOf(mode);
+      picture(index,1+travel*.04,.49,.5);
+      if(!index)glow(375,465,300,'rgba(87,180,255,'+(.06+.06*breath)+')');
+      if(index===1)glow(465,134,37,'rgba(250,35,22,'+(.06+.3*breath)+')');
+    }else if(mode==='warm'){
       picture(3,1.08-.075*travel,.51,.45);
       glow(255,450,430,'rgba(255,164,76,'+(.065+.04*breath)+')');
     }else if(mode==='intro'||mode==='lost'||mode==='caught'){
@@ -45,7 +50,7 @@ function nightStage(canvas,rooms,stills,reducedMotion){
       if(!close){
         const doorLight=reducedMotion?.23:.08+.62*Math.pow(.5+.5*cos(t*.85),3);
         c.fillStyle='rgba(0,2,9,'+doorLight+')';
-        c.fillRect(w*(.77-travel*.012),0,w*.23,h);
+        c.fillRect(w*(.79-travel*.012),0,w*.23,h);
         glow(410,485,340,'rgba(79,180,255,'+(.08+.06*breath)+')');
       }else veil('rgba(86,0,10,'+(.12+.14*breath)+')');
     }else if(['phone','whisper','blackout'].includes(mode)){
@@ -70,7 +75,7 @@ function nightStage(canvas,rooms,stills,reducedMotion){
           lean:.025*sin(t*3+side),tilt:reacting?.16*glance:-.11
         });
       }
-      actor('masha',.5,lookLeft?-1:1,2.56,{
+      actor('masha',.5,lookLeft?-1:1,2.52,{
         t,emotion:anxious?'scared':glance<0?'suspicious':'confused',
         tilt:.08*sin(t*3),lean:-.06
       });
@@ -105,7 +110,7 @@ function nightStage(canvas,rooms,stills,reducedMotion){
     }
     const [sx,sy]=locations[room];
     c.drawImage(rooms,sx,sy,836,455,0,0,w,h);
-    veil('#010819d6');
+    veil('#010819bd');
     const threat=min(1,max(0,(danger-6)/8));
     const hiding=mode==='hide';
     const shelter=hiding?min(1,age*4):0;

@@ -7,13 +7,30 @@ function nightScore(){
     [69, null, 70, 65, null, null], [64, null, 62, null, null, null],
     [67, null, 69, 70, null, 64], [63, null, null, null, null, null]
   ];
-  let output,echo,air,step=0,next=0,pulse=0,foot=0;
+  let output,fx,music,air,step=0,next=0,pulse=0,foot=0;
+  let recording,transport,doorbell;
+  function bus(){
+    const dry=ctx.createGain(),echo=ctx.createDelay(1),tail=ctx.createGain();
+    dry.connect(output);
+    echo.delayTime.value=.36;
+    tail.gain.value=.27;
+    echo.connect(tail).connect(dry);
+    tail.connect(echo);
+    return {dry,echo};
+  }
+  function retire(channel){
+    if(!channel)return;
+    channel.dry.gain.setTargetAtTime(0,ctx.currentTime,.009);
+    setTimeout(()=>{channel.echo.disconnect();channel.dry.disconnect()},80);
+  }
   function stop(){
+    stopTape();
     if(!output)return;
-    const old=output,oldEcho=echo;
+    retire(fx);retire(music);
+    const old=output;
     old.gain.setTargetAtTime(0,ctx.currentTime,.018);
-    setTimeout(()=>{oldEcho.disconnect();old.disconnect()},160);
-    output=null;
+    setTimeout(()=>old.disconnect(),160);
+    output=fx=music=null;
   }
   function start(){
     if(!state.sound||document.hidden||output)return;
@@ -24,12 +41,7 @@ function nightScore(){
     output=ctx.createGain();
     output.gain.value=.5;
     output.connect(ctx.destination);
-    echo=ctx.createDelay(1);
-    echo.delayTime.value=.36;
-    const tail=ctx.createGain();
-    tail.gain.value=.27;
-    echo.connect(tail).connect(output);
-    tail.connect(echo);
+    fx=bus();
     if(!air){
       air=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
       const samples=air.getChannelData(0);
@@ -39,13 +51,15 @@ function nightScore(){
     next=ctx.currentTime+.02;
     pulse=foot=next;
   }
+  let scoring=false;
   function envelope(source,t,duration,attack,level,wet){
     const gain=ctx.createGain();
     gain.gain.setValueAtTime(0,t);
     gain.gain.linearRampToValueAtTime(level,t+attack);
     gain.gain.exponentialRampToValueAtTime(.00001,t+duration);
-    source.connect(gain).connect(output);
-    if(wet)gain.connect(echo);
+    const channel=scoring?music:fx;
+    source.connect(gain).connect(channel.dry);
+    if(wet)gain.connect(channel.echo);
   }
   function note(f,t,duration,level,attack=.012,end=f,wet=true){
     const oscillator=ctx.createOscillator();
@@ -68,10 +82,96 @@ function nightScore(){
     note(f*2.013,t,1.3,level*.27);
     note(f*3.94,t,.38,level*.12);
   }
+  // The recorder is a finite sound effect. Reuse its samples when scrubbing,
+  // slowing down or removing the static. The last three seconds are evidence.
+  const rate=24000,tau=2*Math.PI;
+  function doorSound(){
+    if(doorbell)return doorbell;
+    doorbell=ctx.createBuffer(1,rate*3,rate);
+    const data=doorbell.getChannelData(0);
+    for(const [offset,hz] of [[.18,810],[.68,644]]){
+      for(let i=offset*rate;i<data.length;i++){
+        const t=i/rate-offset,p=tau*hz*t;
+        const strike=Math.min(1,t*400)*Math.exp(-3.7*t);
+        data[i]+=.17*strike*(Math.sin(p)+.36*Math.sin(1.005*p)
+          +Math.exp(-6*t)*(.44*Math.sin(2.71*p)+.31*Math.sin(4.96*p)));
+      }
+    }
+    return doorbell;
+  }
+  function makeRecording(){
+    const span=3*rate;
+    const clean=ctx.createBuffer(1,4*span,rate),raw=ctx.createBuffer(1,4*span,rate);
+    const data=clean.getChannelData(0),noisy=raw.getChannelData(0);
+    const noise=air.getChannelData(0),ring=doorSound().getChannelData(0);
+    for(let i=0;i<span;i++){
+      const t=i/rate,p=tau*50*t;
+      const hum=.08*Math.sin(2*p)+.042*Math.sin(3*p)+.022*Math.sin(6*p);
+      data[i]=hum*Math.min(1,12*t,180*(3-t))*(1+.09*Math.sin(15*t));
+    }
+    data.set(ring,span);
+    // Two short, different calls: nasal onset, open vowel, descending tail.
+    for(const [offset,duration,hz] of [[.31,.69,453],[1.44,.55,507]]){
+      let phase=0,rough=0;
+      for(let i=0;i<duration*rate;i++){
+        const t=i/rate,u=t/duration;
+        rough=.94*rough+.06*noise[i];
+        const onset=Math.min(1,u/.29),release=Math.max(0,(u-.39)/.61);
+        const pitch=hz*(.75+.6*onset-.78*release+.027*Math.sin(39*t)+.095*rough);
+        phase+=tau*pitch/rate;
+        const mouth=Math.min(1,Math.max(0,(u-.1)*8))*(1-release);
+        const level=.104*Math.min(1,u*6)*(1-u*u)*(1+.4*rough);
+        let voice=Math.sin(phase)+.12*Math.sin(phase/2)+.125*noise[i];
+        for(let h=2;h<=9;h++){
+          const first=(pitch*h-810-480*mouth)/390,second=(pitch*h-1440-940*mouth)/510;
+          voice+=Math.sin(h*phase+.61*h*h)*(.77/(1+first*first)+.29/(1+second*second));
+        }
+        data[span*2+Math.round(offset*rate)+i]=level*voice;
+      }
+    }
+    for(let i=0;i<span;i++)data[3*span+i]=data[2*span+i]+.46*ring[i];
+    for(let i=0;i<data.length;i++){
+      const n=noise[i%noise.length],prev=noise[(i+noise.length-1)%noise.length];
+      noisy[i]=data[i]+.024*(n+.7*prev);
+    }
+    return {clean,raw};
+  }
+  function stopTape(){
+    if(!transport)return;
+    transport.source.stop();
+    transport.source.disconnect();
+    transport=null;
+  }
+  function tape(seconds,speed=1,clean=false){
+    if(!output||!state.sound||document.hidden||!(seconds>=0&&seconds<12)){
+      stopTape();return;
+    }
+    recording??=makeRecording();
+    const buffer=clean?recording.clean:recording.raw;
+    if(transport){
+      const position=transport.offset+(ctx.currentTime-transport.time)*transport.speed;
+      if(transport.source.buffer===buffer&&transport.speed===speed&&Math.abs(position-seconds)<.125)return;
+      stopTape();
+    }
+    const source=ctx.createBufferSource();
+    source.buffer=buffer;
+    source.playbackRate.value=speed;
+    source.connect(output);
+    transport={source,time:ctx.currentTime,offset:seconds,speed};
+    source.start(transport.time,seconds);
+  }
   function cue(name){
     if(!output)return;
     const t=ctx.currentTime;
-    if(name==='sms'){
+    if(name==='tap')note(175,t,.23,.22,.006,68,false);
+    else if(name==='ding'){
+      const ring=ctx.createBufferSource();
+      ring.buffer=doorSound();ring.connect(fx.dry);ring.start(t,.17);
+    }else if(name==='hiss'){
+      rustle(t,4700,1.15,.18,.065);
+      rustle(t+.03,2600,1.02,.16,.13);
+      rustle(t+.12,6400,.82,.09,.19);
+    }else if(name==='sms'){
       for(const dt of [0,.23]){note(143,t+dt,.19,.16,.025,118,false);rustle(t+dt,310,.19,.13)}
     }else if(name==='knock'){
       for(const dt of [0,.4,1.15]){note(187,t+dt,.34,.19,.004,72);rustle(t+dt,600,.19,.09)}
@@ -98,6 +198,15 @@ function nightScore(){
   }
   function update(mode,danger){
     if(!output)return;
+    if(mode==='silent'||mode==='tape'){
+      if(music){retire(music);music=null}
+      return;
+    }
+    music??=bus();
+    scoring=true;
+    try { score(mode,danger); } finally { scoring=false; }
+  }
+  function score(mode,danger){
     const now=ctx.currentTime;
     const warm=mode==='warm',hiding=mode==='hide',lost=mode==='lost';
     const tension=mode==='search'?danger/14:lost?1:0;
@@ -133,5 +242,11 @@ function nightScore(){
       foot=now+(hiding?.84:1.94-tension*1.35);
     }
   }
-  return {start,stop,cue,update};
+  function pattern(beats,keys){
+    if(!output)return;
+    const t=ctx.currentTime;
+    beats.forEach((v,i)=>note(v?175:320,t+.56*i,.23,v?.22:.09,.006,v?68:128,false));
+    if(keys)[1215,1693,2025].forEach((f,i)=>note(f,t+.25+i*.025,.34,.052,.005,f*.96,false));
+  }
+  return {start,stop,cue,update,tape,stopTape,pattern};
 }
