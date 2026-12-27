@@ -196,20 +196,42 @@ function nightScore(){
       }
     }else if(name==='key')rustle(t,1900,.1,.036,.004);
   }
+  // Slow bowed chords. A second string drifts past the first, then falls away.
+  function strings(t,bar,pressure){
+    const root=[73.42,73.42,69.30,77.78,73.42,58.27,65.41,69.30][bar];
+    const top=[220,233.08,207.65,220,293.66,246.94,196,233.08][bar];
+    const swell=.68+.32*pressure;
+    for(const [hz,drift,level] of [[root, .996,.09],[root*2,1.008,.065],
+      [root*2.013,.986,.045],[top,.993,.048],[top*1.006,1.022,.032],[top*2.006,.982,.012]]){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.setValueAtTime(hz,t);
+      o.frequency.exponentialRampToValueAtTime(hz*drift,t+6);
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(level*swell,t+1.6);
+      g.gain.linearRampToValueAtTime(level*swell*.74,t+3.1);
+      g.gain.linearRampToValueAtTime(0,t+6);
+      o.connect(g).connect(music.dry);o.start(t);o.stop(t+6);
+    }
+    if(bar%2)note(top*2.01,t+.7,4.7,.024*pressure,1.2,top*1.87);
+  }
+  let previous='';
   function update(mode,danger){
     if(!output)return;
     if(mode==='silent'||mode==='tape'){
       if(music){retire(music);music=null}
       return;
     }
-    music??=bus();
+    if(!music||(mode==='warm')!==(previous==='warm')){
+      retire(music);music=bus();step=0;next=ctx.currentTime+.02;
+    }
+    previous=mode;
     scoring=true;
     try { score(mode,danger); } finally { scoring=false; }
   }
   function score(mode,danger){
     const now=ctx.currentTime;
     const warm=mode==='warm',hiding=mode==='hide',lost=mode==='lost';
-    const tension=mode==='search'?danger/14:lost?1:0;
+    const tension=warm?0:lost?1:Math.min(.88,.16+danger*.11);
     if(next<now)next=now;
     while(next<now+.12){
       const bar=Math.floor(step/6)%8,i=step%6;
@@ -218,6 +240,7 @@ function nightScore(){
         note(bass,next,5.8,.115,.56,bass*.989,false);
         note(bass*2.003,next,5.1,.046,1.1,bass*2.01,false);
         if(!warm){
+          strings(next,bar,tension);
           note(bass*1.5,next,4.7,.059,1.5,bass*1.47,false);
           rustle(next,348,4.8,.068,1.3);
         }
@@ -230,9 +253,9 @@ function nightScore(){
       }
       step++;next+=warm?.46:.49-.09*tension;
     }
-    if((tension>.36||hiding)&&now>=pulse){
-      note(117,now,.21,.17,.015,48,false);
-      note(99,now+.19,.19,.12,.02,52,false);
+    if(((tension>.36&&Math.floor(step/6)%4===3)||hiding)&&now>=pulse){
+      note(117,now,.21,.078,.015,48,false);
+      note(99,now+.19,.19,.05,.02,52,false);
       pulse=now+(hiding?.7:1.28-.68*tension);
     }
     if((mode==='search'||hiding)&&now>=foot){

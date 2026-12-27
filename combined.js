@@ -18,13 +18,13 @@ function startDay(day){
   if(Number(day)===26&&needsPrankPass())return askPrankPass();
   dayGames[day]?.play();
 }
-function askPrankPass(){
+function askPrankPass(night=false){
   show(`<form class="prank-pass">
     <div aria-hidden="true">🔐</div>
     <h2 id="heading">Задание от Димы</h2>
     <p>Машик, спроси у Димы, что нужно сделать, чтобы получить пароль ♥</p>
     <label for="prank-code">Пароль</label>
-    <input id="prank-code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" required>
+    <input id="prank-code" type="${night?'password':'text'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" required>
     <p role="status"></p>
     <button class="primary" type="submit">Открыть испытание</button>
   </form>`,'prank-lock');
@@ -34,16 +34,23 @@ function askPrankPass(){
   input.oninput=()=>{feedback.textContent='';input.removeAttribute('aria-invalid')};
   form.onsubmit=event=>{
     event.preventDefault();
-    if(needsPrankPass()&&input.value.trim().toLowerCase()!=='пенис'){
+    const word=input.value.trim().toLowerCase();
+    if(night?word!=='джунгур':needsPrankPass()&&word!=='пенис'){
       feedback.textContent='Пароль не подошёл. Попробуй ещё раз ♥';
       input.setAttribute('aria-invalid','true');
       input.select();
       return;
     }
+    if(night){
+      nightUnlocked=true;
+      try{localStorage.setItem(nightPassKey,'1')}catch{}
+      return playNight();
+    }
     prankPassed=true;
     try{localStorage.setItem(prankPassKey,'1')}catch{}
     pranksMenu();
   };
+  if(night){input.focus();return}
   const timer=setTimeout(pranksMenu,Math.max(0,new Date(2026,11,27)-Date.now()));
   cleanup=()=>clearTimeout(timer);
   input.focus();

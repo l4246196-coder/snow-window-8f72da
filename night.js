@@ -19,7 +19,13 @@ function loadNight(){
   return nightAssets;
 }
 
+const nightPassKey=saveId+'-night-pass-27';
+let nightUnlocked=false;
 function playNight(){
+  if(!preview&&!nightUnlocked){
+    try{nightUnlocked=localStorage.getItem(nightPassKey)==='1'}catch{}
+    if(!nightUnlocked)return askPrankPass(true);
+  }
   const storage=saveId+'-detective-v1';
   const chapters=['Ночной звонок','Кто вошёл в квартиру?','Чужие воспоминания','Он меня слышит','Пропавшие 17 минут','Последняя проверка'];
   const paths={
@@ -123,7 +129,7 @@ function playNight(){
       elapsed+=dt;age+=dt;last=now;
       if(tapeTick)tapeTick(dt);
       if(art!=='photo'&&(!reduced||art==='search'||art==='clue'))paint(dt);
-      audio.update(music,0);
+      audio.update(music,s.chapter);
     }
     raf=requestAnimationFrame(frame);
   }
@@ -239,7 +245,7 @@ function playNight(){
   }
   const scenes={
     wake(){
-      scene('wake','23:00   /   Гостиная','Пропущенный вызов','Просыпаюсь от вибрации. Рядом на диване ещё тепло. Китти выгнула спину и смотрит в коридор.','silent');
+      scene('wake','23:00   /   Гостиная','Пропущенный вызов','Просыпаюсь от вибрации. Рядом на диване ещё тепло. Китти выгнула спину и смотрит в коридор.','wake');
       effect('sms');
       const msg=el('div','','n-message');el('b','Димас ❤️','',msg);
       const text='Машик, я в подъезде, открой мне, пожалуйста. Я ключи забыл.';
@@ -281,7 +287,7 @@ function playNight(){
     const pick=(cam,m)=>{
       s.cam=cam;s.minute=m;age=0;persist();renderScene();
     };
-    scene('cam','Камеры   /   Архив',goal[missing[0]]||'Три кадра сохранены','','silent');
+    scene('cam','Камеры   /   Архив',goal[missing[0]]||'Три кадра сохранены','','archive');
     const strip=row('n-row',body);
     for(const [k,v] of [['landing','Подъезд'],['kitchen','Кухня']])
       btn(v,()=>pick(k,s.minute),s.cam===k?'n-selected':'n-option',strip);
@@ -701,7 +707,7 @@ function playNight(){
     hint('Ключи по-прежнему у меня. Нажми на любую строку, чтобы повторить звук.','Из комнаты вернулись не только удары, но и «дзынь», как у Китти на записи.');
   }
   function decision(){
-    scene('choice','Последняя проверка   /   Прихожая','Кому я открою?','Накидываю цепочку. Дверь приоткрывается на ширину ладони. Два одинаковых лица. Китти стоит между моих ног и дрожит.','silent');
+    scene('choice','Последняя проверка   /   Прихожая','Кому я открою?','Накидываю цепочку. Дверь приоткрывается на ширину ладони. Два одинаковых лица. Китти стоит между моих ног и дрожит.','choice');
     quote('left');quote('chain');
     function end(id){
       if(!s.finals.includes(id))s.finals.push(id);
