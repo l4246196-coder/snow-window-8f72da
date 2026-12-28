@@ -5,7 +5,8 @@ const dayGames={
   26:{title:'Как достать Димаса',play:pranksMenu},
   27:{title:'Это точно Димас?',play:playNight},
   28:{title:'Машик, режь!',play:playSlice28},
-  29:{title:'Рыбка для Китти',play:playKittyFish}
+  29:{title:'Рыбка для Китти',play:playKittyFish},
+  30:{title:'Разъеби хуесосов',play:playSling30}
 };
 const prankPassKey=saveId+'-prank-pass-20261226';
 let prankPassed=false;
@@ -18,13 +19,15 @@ function startDay(day){
   if(Number(day)===26&&needsPrankPass())return askPrankPass();
   dayGames[day]?.play();
 }
-function askPrankPass(night=false){
+const slicePassKey=saveId+'-slice-pass-28';
+let sliceUnlocked=false;
+function askPrankPass(night=false,slice=false){
   show(`<form class="prank-pass">
     <div aria-hidden="true">🔐</div>
     <h2 id="heading">Задание от Димы</h2>
     <p>Машик, спроси у Димы, что нужно сделать, чтобы получить пароль ♥</p>
     <label for="prank-code">Пароль</label>
-    <input id="prank-code" type="${night?'password':'text'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" required>
+    <input id="prank-code" type="${night||slice?'password':'text'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" required>
     <p role="status"></p>
     <button class="primary" type="submit">Открыть испытание</button>
   </form>`,'prank-lock');
@@ -35,11 +38,16 @@ function askPrankPass(night=false){
   form.onsubmit=event=>{
     event.preventDefault();
     const word=input.value.trim().toLowerCase();
-    if(night?word!=='джунгур':needsPrankPass()&&word!=='пенис'){
+    if(slice?word!=='овощ':night?word!=='джунгур':needsPrankPass()&&word!=='пенис'){
       feedback.textContent='Пароль не подошёл. Попробуй ещё раз ♥';
       input.setAttribute('aria-invalid','true');
       input.select();
       return;
+    }
+    if(slice){
+      sliceUnlocked=true;
+      try{localStorage.setItem(slicePassKey,'1')}catch{}
+      return playSlice28();
     }
     if(night){
       nightUnlocked=true;
@@ -50,7 +58,7 @@ function askPrankPass(night=false){
     try{localStorage.setItem(prankPassKey,'1')}catch{}
     pranksMenu();
   };
-  if(night){input.focus();return}
+  if(night||slice){input.focus();return}
   const timer=setTimeout(pranksMenu,Math.max(0,new Date(2026,11,27)-Date.now()));
   cleanup=()=>clearTimeout(timer);
   input.focus();
@@ -103,6 +111,10 @@ function playEpisode(episode,introDone=false){
 }
 function playSlice28(){
   if(!available(28))return choose(28);
+  if(!preview&&!sliceUnlocked){
+    try{sliceUnlocked=localStorage.getItem(slicePassKey)==='1'}catch{}
+    if(!sliceUnlocked)return askPrankPass(false,true);
+  }
   show('<h2 id="heading" class="episode-heading">Машик, режь!</h2><iframe title="Машик, режь!" id="episode-frame" allow="autoplay"></iframe>','episode');
   const frame=$('#episode-frame');
   const origin=location.protocol==='file:'?'null':location.origin;
@@ -139,6 +151,28 @@ function playKittyFish(){
   };
   frame.src='kittyfish/index.html?advent=29'+(preview?'&test=1':'')+'&sound='+(state.sound?'1':'0');
 }
+function playSling30(){
+  if(!available(30))return choose(30);
+  show('<h2 id="heading" class="episode-heading">Разъеби хуесосов</h2><iframe title="Разъеби хуесосов" id="episode-frame" allow="autoplay"></iframe>','episode sling30');
+  const frame=$('#episode-frame');
+  const origin=location.protocol==='file:'?'null':location.origin;
+  const receive=event=>{
+    if(event.source!==frame.contentWindow||event.origin!==origin)return;
+    const data=event.data;
+    if(data?.day!==30)return;
+    if(data.type==='sling-close')return closeModal();
+    if(!['sling-key','sling-finished'].includes(data.type)||!available(30))return;
+    if(!Array.isArray(data.counts)||data.counts.length!==6||!data.counts.every(n=>Number.isInteger(n)&&n>=3&&n<=10))return;
+    grantDay(30);
+    if(data.type==='sling-key')choose(30);
+  };
+  window.addEventListener('message',receive);
+  cleanup=()=>{
+    window.removeEventListener('message',receive);
+    frame.remove();
+  };
+  frame.src='sling30/index.html?advent=30'+(preview?'&test=1':'')+'&sound='+(state.sound?'1':'0');
+}
 function allGames(){
   show('<h2 id="heading">Все испытания</h2><div id="all-games"></div>','lab-dialog');
   for(const [day,game] of Object.entries(dayGames)){
@@ -165,6 +199,7 @@ if(preview){
   if(new URLSearchParams(location.search).get('day')==='night')playNight();
   if(new URLSearchParams(location.search).get('day')==='slice28')playSlice28();
   if(new URLSearchParams(location.search).get('day')==='kittyfish')playKittyFish();
+  if(new URLSearchParams(location.search).get('day')==='sling30')playSling30();
 }
 
 

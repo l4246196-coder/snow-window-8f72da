@@ -35,3 +35,5 @@ dialog.episode{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;m
 .prank-pass input:focus {outline:3px solid #e8ad55;outline-offset:2px}
 .prank-pass [role=status] {color:#992743;font-size:16px}
 .prank-pass [role=status]:empty {display:none}
+#modal.episode.sling30 #content{padding:0}
+#modal.sling30 #close,#modal.sling30 #heading{display:none}
